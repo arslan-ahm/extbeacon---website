@@ -1,56 +1,85 @@
-<p align="center">
-  <img src="/public/favicon.svg" width="50" alt="Logo" />
-</p>
-<h1 align="center">Personal portfolio</h1>
+# ExtBeacon website
 
-[![Site preview](/public/site-preview.png)](https://hamishw.com)
+The company website for [ExtBeacon](https://extbeacon.com), a digital product studio. It's an interactive site with a real-time 3D hero, 3D device mockups, animated page transitions and light/dark themes.
 
-My design portfolio to showcase a few projects. Built with [Remix](https://remix.run/), [Three.js](https://threejs.org/), and [Framer Motion](https://www.framer.com/motion/). View the [live site](https://hamishw.com) or check out a live version of the [components storybook](https://storybook.hamishw.com).
+## Stack
 
-## Install & run
+| Area                      | Choice                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------ |
+| Framework                 | [Next.js 16](https://nextjs.org) App Router, every page statically prerendered |
+| Language                  | TypeScript (strict)                                                            |
+| Runtime / package manager | [Bun](https://bun.sh)                                                          |
+| UI                        | React 19, CSS Modules (Lightning CSS) with PostCSS custom media                |
+| 3D                        | [three.js](https://threejs.org), with Draco-compressed glTF models             |
+| Motion                    | [Motion](https://motion.dev) and CSS animations                                |
+| Content                   | MDX articles via `@next/mdx`                                                   |
+| Validation                | [zod](https://zod.dev)                                                         |
+| Lint / format             | [Biome](https://biomejs.dev)                                                   |
+| Tests                     | `bun test`                                                                     |
+| Hosting                   | [Vercel](https://vercel.com)                                                   |
 
-Make sure you have nodejs `19.9.0` or higher and npm `9.6.3` or higher installed. Install dependencies with:
+## Getting started
 
-```bash
-npm install
-```
-
-Once it's done start up a local server with:
-
-```bash
-npm run dev
-```
-
-To view the components storybook:
-
-```bash
-npm run dev:storybook
-```
-
-## Deployment
-
-I've set up the site using Cloudflare for hosting. Deploy the site to Cloudflare Pages:
+You need Bun 1.3 or later.
 
 ```bash
-npm run deploy
+bun install      # also copies the Draco decoder into public/draco
+bun run dev      # http://localhost:3000
 ```
 
-## Permissions
+## Scripts
 
-I'm cool with anyone using the code or parts of the code for their own site, it is open source so people can learn from it and adapt it. However, I would encourage you to modify the theme and components it to make it your own. If you are using the site's design largely unmodified, I'd appreciate being credited as the designer of the website.
+| Command             | What it does                         |
+| ------------------- | ------------------------------------ |
+| `bun run dev`       | Start the dev server                 |
+| `bun run build`     | Production build                     |
+| `bun run start`     | Serve the production build           |
+| `bun run typecheck` | Generate route types, then run `tsc` |
+| `bun run lint`      | Run Biome lint and format checks     |
+| `bun run format`    | Apply Biome fixes and formatting     |
+| `bun test`          | Run unit tests                       |
 
-I do not give permission to present any of my projects as your own (this is being actively used as my portfolio site and these are my real projects I've worked on).
+Run `typecheck`, `lint`, `test` and `build` before pushing.
 
-## FAQs
+## Project structure
 
-<details>
-  <summary>How do I change the color on the <code>DisplacementSphere</code> (blobby rotating thing in the background).</summary>
-  
-  You'll need to edit the fragment shader. [Check out this issue for more details](https://github.com/HamishMW/portfolio/issues/19#issuecomment-870996615).
-</details>
+```
+src/
+  app/            Routes, layouts, error pages, sitemap, robots, manifest, OG image
+  features/       Page-level features (home, contact, articles)
+  layouts/        Shared page shells (navbar, post, error, root styles)
+  components/     Reusable UI building blocks (button, image, model, transition…)
+  content/        MDX articles and their registry
+  lib/            Framework-free logic (contact validation, posts, navigation state)
+  hooks/          React hooks
+  utils/          Small pure helpers (style, timecode, three.js cleanup…)
+  styles/         Global CSS: layer order, reset, global rules, media queries
+  assets/         Fonts and textures imported by code
+  config.ts       Company details: name, tagline, email, social links
+public/           Static files served as-is (3D models, Draco decoder, humans.txt)
+scripts/          Install-time scripts
+```
 
-<details>
-  <summary>How do I get the contact form to work?</summary>
-  
-  To get the contact form working create an AWS account and set up SES (Simple Email service). Then plug in your details into `.dev.vars.example` and rename it to `.dev.vars`. You'll also need to add these as enviroment variables in the Cloudflare dashboard for it to work in production. Or if you don't mind sending through gmail use [nodemailer](https://nodemailer.com/) instead.
-</details>
+### Things to know
+
+- **Company details and copy.** These live in `src/config.ts` and `src/features/home/content.ts`. Look for `COPY:` comments.
+- **Themes.** The theme is stored in `localStorage` and applied by an inline script before first paint, so pages stay static with no theme flash.
+- **CSS layers.** `src/styles/layers.css` must stay the first import in `app/layout.tsx`, because it sets the cascade layer order.
+- **Shared keyframes.** Shared animations (`fade-in`, `reveal`) must be referenced from CSS modules as `var(--animFadeIn)` and `var(--animReveal)`. CSS modules scope bare animation names.
+- **Articles.** Add an `.mdx` file and register it in `src/content/articles/index.ts`; see the README in that folder. The Articles nav link appears once one exists.
+- **Contact form.** It validates on the server, but **email delivery isn't connected yet**: visitors are asked to email directly. To connect it, implement `sendContactMessage` in `src/lib/contact.ts`.
+- **Security headers.** CSP, HSTS and the other security headers are set in `next.config.ts`.
+
+## Deploying
+
+The site deploys to Vercel with no extra configuration: import the repository, and Vercel detects Next.js and uses Bun from `bun.lock`. No environment variables are needed yet.
+
+## Licensing notes
+
+This project started from an open-source portfolio template (MIT, see `LICENSE`). The notice must stay while any of that code remains. Before launch, replace these items:
+
+- `public/models/*.glb`: the device models come from the original template.
+- `src/features/home/katakana.svg`: the decorative artwork comes from the original template.
+- The textures in `src/assets/textures` are temporary placeholders.
+
+Fonts: Montserrat is under the SIL Open Font License (`src/assets/fonts/Montserrat-OFL.txt`). IPA Gothic is under the IPA Font License; add its licence text to `src/assets/fonts` before launch.

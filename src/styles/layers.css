@@ -1,0 +1,5 @@
+/*
+ * Cascade layer order for the whole site. The first stylesheet the browser sees
+ * fixes the order, so this file must be the first import in app/layout.tsx.
+ */
+@layer theme, base, components, layout;
