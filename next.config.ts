@@ -6,11 +6,12 @@ const isDev = process.env.NODE_ENV !== 'production';
 /**
  * Content Security Policy. The site is statically prerendered, so scripts can't carry
  * per-request nonces; inline scripts (Next's RSC payload and the theme script) are allowed.
- * WebGL textures use blob: URLs and the Draco decoder runs WebAssembly in a blob: worker.
+ * three.js may create textures from blob: and data: URLs. No WebAssembly is used,
+ * so 'wasm-unsafe-eval' is not allowed.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
@@ -52,8 +53,7 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       // Fingerprint-free static files: cache, but allow updates within a day
-      { source: '/models/:path*', headers: shortCache },
-      { source: '/draco/:path*', headers: shortCache },
+      { source: '/work/:path*', headers: shortCache },
       {
         source: '/:file(favicon.ico|favicon.svg|icon-256.png|icon-512.png|shortcut.png)',
         headers: shortCache,
