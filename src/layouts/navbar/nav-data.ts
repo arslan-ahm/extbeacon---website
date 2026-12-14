@@ -3,17 +3,29 @@ import { config } from '~/config';
 
 export interface NavLink {
   label: string;
-  pathname: string;
+  href: string;
 }
 
-export const navLinks: NavLink[] = [
-  { label: 'Services', pathname: '/#services-1' },
-  { label: 'About', pathname: '/#about' },
-  { label: 'Contact', pathname: '/contact' },
-];
+export interface NavOptions {
+  hasWork: boolean;
+  hasArticles: boolean;
+}
 
-/** Shown only once at least one article is published. */
-export const articlesNavLink: NavLink = { label: 'Articles', pathname: '/articles' };
+/**
+ * Primary navigation. Work and Articles appear only once there is real content
+ * behind them, so the nav never links to an empty page.
+ */
+export function getNavLinks({ hasWork, hasArticles }: NavOptions): NavLink[] {
+  return [
+    ...(hasWork ? [{ label: 'Work', href: '/work' }] : []),
+    { label: 'Services', href: '/services' },
+    { label: 'Studio', href: '/studio' },
+    ...(hasArticles ? [{ label: 'Articles', href: '/articles' }] : []),
+  ];
+}
+
+/** The one contact call to action, used with the same label everywhere. */
+export const ctaLink: NavLink = { label: 'Start a project', href: '/contact' };
 
 export interface SocialLink {
   label: string;

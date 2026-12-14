@@ -6,27 +6,21 @@ import styles from './nav-toggle.module.css';
 
 interface NavToggleProps {
   menuOpen: boolean;
+  controls: string;
   onClick: () => void;
 }
 
-export function NavToggle({ menuOpen, ...rest }: NavToggleProps) {
+export function NavToggle({ menuOpen, controls, onClick }: NavToggleProps) {
   return (
     <Button
       iconOnly
       className={styles.toggle}
-      aria-label="Menu"
+      aria-label={menuOpen ? 'Close menu' : 'Open menu'}
       aria-expanded={menuOpen}
-      {...rest}
+      aria-controls={controls}
+      onClick={onClick}
     >
-      <div className={styles.inner}>
-        <Icon className={styles.icon} data-menu={true} data-open={menuOpen} icon="menu" />
-        <Icon
-          className={styles.icon}
-          data-close={true}
-          data-open={menuOpen}
-          icon="close"
-        />
-      </div>
+      <Icon icon={menuOpen ? 'close' : 'menu'} size={22} />
     </Button>
   );
 }

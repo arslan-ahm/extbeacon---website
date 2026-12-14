@@ -6,6 +6,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { type ReactNode, ViewTransition } from 'react';
 import { Progress } from '~/components/progress';
+import { SmoothScroll } from '~/components/smooth-scroll/smooth-scroll';
 import {
   DEFAULT_THEME,
   RootThemeProvider,
@@ -15,33 +16,31 @@ import { themeScript } from '~/components/theme-provider/theme-script';
 import { themeStyles } from '~/components/theme-provider/theme-styles';
 import { VisuallyHidden } from '~/components/visually-hidden';
 import { config } from '~/config';
+import { projects } from '~/content/work';
 import { MainContent } from '~/layouts/main-content';
 import { Navbar } from '~/layouts/navbar';
 import styles from '~/layouts/root.module.css';
 import { getPostCount } from '~/lib/posts.server';
+import { PageTransition } from '~/motion/page-transition';
+import { QualityProvider } from '~/three/quality-context';
+import { ThreeLayer } from '~/three/three-layer';
 
-const montserrat = localFont({
+// Urbanist variable (SIL OFL 1.1, see src/assets/fonts/Urbanist-OFL.txt)
+const urbanist = localFont({
   src: [
     {
-      path: '../assets/fonts/montserrat-latin-wght-normal.woff2',
+      path: '../assets/fonts/urbanist-latin-wght-normal.woff2',
       style: 'normal',
       weight: '100 900',
     },
     {
-      path: '../assets/fonts/montserrat-latin-wght-italic.woff2',
+      path: '../assets/fonts/urbanist-latin-wght-italic.woff2',
       style: 'italic',
       weight: '100 900',
     },
   ],
-  variable: '--font-montserrat',
-  display: 'block',
-});
-
-const ipaGothic = localFont({
-  src: '../assets/fonts/ipa-gothic.woff2',
-  variable: '--font-ipa-gothic',
+  variable: '--font-urbanist',
   display: 'swap',
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -63,12 +62,13 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const hasArticles = (await getPostCount()) > 0;
+  const hasWork = projects.length > 0;
 
   return (
     <html
       lang="en"
       data-theme={DEFAULT_THEME}
-      className={`${montserrat.variable} ${ipaGothic.variable}`}
+      className={urbanist.variable}
       suppressHydrationWarning
     >
       <head>
@@ -84,10 +84,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <VisuallyHidden showOnFocus as="a" className={styles.skip} href="#main-content">
             Skip to main content
           </VisuallyHidden>
-          <Navbar hasArticles={hasArticles} />
-          <ViewTransition>
-            <MainContent className={styles.container}>{children}</MainContent>
-          </ViewTransition>
+          <QualityProvider>
+            <SmoothScroll />
+            <Navbar hasArticles={hasArticles} hasWork={hasWork} />
+            <ViewTransition>
+              <MainContent className={styles.container}>{children}</MainContent>
+            </ViewTransition>
+            <ThreeLayer />
+            <PageTransition />
+          </QualityProvider>
         </RootThemeProvider>
       </body>
     </html>

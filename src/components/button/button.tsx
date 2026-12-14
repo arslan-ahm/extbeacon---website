@@ -17,6 +17,7 @@ export interface ButtonProps {
   as?: ElementType;
   className?: string;
   secondary?: boolean;
+  size?: 'm' | 's';
   loading?: boolean;
   loadingText?: string;
   icon?: IconName;
@@ -47,6 +48,7 @@ function ButtonContent({
   className,
   as,
   secondary,
+  size = 'm',
   loading,
   loadingText = 'loading',
   icon,
@@ -70,6 +72,7 @@ function ButtonContent({
       data-loading={loading}
       data-icon-only={iconOnly}
       data-secondary={secondary}
+      data-size={size}
       data-icon={icon}
       href={href}
       rel={rel || (isExternal ? 'noopener noreferrer' : undefined)}
@@ -80,6 +83,7 @@ function ButtonContent({
       {!!icon && (
         <Icon
           className={styles.icon}
+          size={20}
           data-start={!iconOnly}
           data-shift={iconHoverShift}
           icon={icon}
@@ -89,6 +93,7 @@ function ButtonContent({
       {!!iconEnd && (
         <Icon
           className={styles.icon}
+          size={20}
           data-end={!iconOnly}
           data-shift={iconHoverShift}
           icon={iconEnd}

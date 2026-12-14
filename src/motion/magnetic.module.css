@@ -1,0 +1,9 @@
+@layer components {
+  /* The pointer area is padded so the pull starts a little before the edge */
+  .magnetic {
+    display: inline-flex;
+    padding: 12px;
+    margin: -12px;
+    will-change: transform;
+  }
+}

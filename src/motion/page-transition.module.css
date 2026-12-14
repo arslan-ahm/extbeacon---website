@@ -1,0 +1,46 @@
+@layer layout {
+  .overlay {
+    --ox: 0;
+    --oy: 0;
+    --reach: 30;
+
+    position: fixed;
+    inset: 0;
+    z-index: var(--zIndex5);
+    display: grid;
+    gap: 2px;
+    pointer-events: none;
+
+    &[data-state='cover'],
+    &[data-state='uncover'] {
+      pointer-events: auto;
+    }
+  }
+
+  .cell {
+    --distance: hypot(calc(var(--col) - var(--ox)), calc(var(--row) - var(--oy)));
+    --delay: calc(var(--distance) / var(--reach) * 260ms);
+
+    border-radius: 3px;
+    background: var(--text);
+    transform: scale(0);
+    transition: transform 380ms var(--bezierOut) var(--delay);
+
+    &[data-ember] {
+      background: var(--accent);
+    }
+
+    .overlay[data-state='cover'] & {
+      transform: scale(1.04);
+    }
+
+    /* Uncover from the same point, so the new page opens where you clicked */
+    .overlay[data-state='uncover'] & {
+      transform: scale(0);
+    }
+
+    .overlay[data-state='idle'] & {
+      transition: none;
+    }
+  }
+}

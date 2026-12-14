@@ -1,99 +1,65 @@
 @layer components {
+  /*
+   * Pill buttons. Primary is Ember with Ink text (6.4:1); secondary is a ghost pill
+   * whose text uses the theme's title colour; icon-only is a round, borderless target.
+   */
   .button {
-    --buttonSize: calc((56 / 16) * 1rem);
-    --buttonFontSize: calc((18 / 16) * 1rem);
-    --buttonFocusWidth: 4px;
-    --buttonPadding: 0 var(--spaceL);
-    --buttonTextColor: var(--background);
+    --buttonSize: calc((52 / 16) * 1rem);
+    --buttonFontSize: calc((16 / 16) * 1rem);
+    --buttonPadding: 0 calc((26 / 16) * 1rem);
+    --buttonTextColor: var(--onPrimary);
+    --buttonBackground: var(--primary);
+    --buttonBorder: transparent;
     --buttonTextOpacity: 1;
     --buttonLoaderDelay: 0s;
 
     height: var(--buttonSize);
     padding: var(--buttonPadding);
+    border-radius: var(--radiusPill);
+    border: 1px solid var(--buttonBorder);
+    background: var(--buttonBackground);
+    color: var(--buttonTextColor);
     cursor: pointer;
-    transition-property: opacity, color, background;
-    transition-duration: var(--durationS);
-    transition-timing-function: var(--bezierFastoutSlowin);
     display: inline-flex;
     align-items: center;
-    color: var(--buttonTextColor);
+    justify-content: center;
     position: relative;
     isolation: isolate;
+    white-space: nowrap;
+    text-decoration: none;
+    transition-property: background-color, border-color, color, opacity, transform;
+    transition-duration: var(--durationXS);
+    transition-timing-function: var(--bezierOut);
 
-    &:active {
-      transition-duration: calc(var(--durationXS) / 2);
-    }
-
-    &::after {
-      content: '';
-      transition-property: opacity, color, background;
-      transition-duration: var(--durationM);
-      transition-timing-function: var(--bezierFastoutSlowin);
-      background: var(--primary);
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      clip-path: polygon(
-        0 0,
-        100% 0,
-        100% calc(100% - 8px),
-        calc(100% - 8px) 100%,
-        0 100%
-      );
+    &:hover {
+      --buttonBackground: color-mix(in srgb, var(--primary) 88%, var(--porcelain));
     }
 
     @media (--mediaUseMotion) {
-      transition-property: transform, opacity, color, background;
-
-      &:hover {
-        transform: scale(1.05);
-      }
-
       &:active {
-        transform: scale(1);
+        transform: scale(0.97);
       }
     }
 
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    &[data-size='s'] {
+      --buttonSize: calc((40 / 16) * 1rem);
+      --buttonFontSize: calc((15 / 16) * 1rem);
+      --buttonPadding: 0 calc((18 / 16) * 1rem);
+    }
+
     &[data-secondary='true'] {
-      --buttonSpace: 10px;
-      --buttonTextColor: var(--primary);
-
-      background: none;
-      padding-left: var(--buttonSpace);
-      padding-right: var(--buttonSpace);
-      position: relative;
-      left: calc(var(--buttonSpace) * -1);
-      height: calc((32 / 16) * 1rem);
-
-      &::after {
-        content: '';
-        height: calc((32 / 16) * 1rem);
-        position: absolute;
-        inset: 0;
-        background-color: color-mix(in lab, var(--primary) 20%, transparent);
-        transform: scale3d(0, 1, 1);
-        transform-origin: right;
-        clip-path: none;
-      }
+      --buttonTextColor: var(--textTitle);
+      --buttonBackground: transparent;
+      --buttonBorder: var(--border);
 
       &:hover {
-        transform: none;
-        background: transparent;
-      }
-
-      &:hover::after {
-        transform: scale3d(1, 1, 1);
-        transform-origin: left;
-      }
-
-      &[data-icon='chevron-right'] {
-        padding-left: calc(var(--buttonSpace) / 2);
-      }
-
-      @media (--mediaUseMotion) {
-        &::after {
-          transition: transform var(--durationM) var(--bezierFastoutSlowin);
-        }
+        --buttonBackground: color-mix(in srgb, var(--text) 6%, transparent);
+        --buttonBorder: color-mix(in srgb, var(--text) 28%, transparent);
       }
     }
 
@@ -102,51 +68,43 @@
     }
 
     &[data-icon-only='true'] {
-      --buttonPadding: 0;
       --buttonTextColor: var(--textBody);
+      --buttonBackground: transparent;
+      --buttonSize: calc((44 / 16) * 1rem);
 
       width: var(--buttonSize);
-      align-items: center;
-      justify-content: center;
       padding: 0;
 
       &:hover {
-        transform: none;
-      }
-
-      &::after {
-        background: color-mix(in lab, var(--text) 0%, transparent);
-      }
-
-      &:hover::after {
-        background: color-mix(in lab, var(--text) 10%, transparent);
+        --buttonBackground: color-mix(in srgb, var(--text) 8%, transparent);
+        --buttonTextColor: var(--textTitle);
       }
     }
 
     &[disabled] {
       pointer-events: none;
-      opacity: 0.4;
+      opacity: 0.45;
     }
   }
 
   .text {
     font-size: var(--buttonFontSize);
-    font-weight: var(--fontWeightMedium);
+    font-weight: var(--fontWeightSemibold);
+    letter-spacing: -0.005em;
     opacity: var(--buttonTextOpacity);
     position: relative;
     line-height: 1;
-    flex: 1 1 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: opacity var(--durationM) var(--bezierFastoutSlowin);
+    transition: opacity var(--durationM) var(--bezierOut);
   }
 
   .loader {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    color: var(--background);
+    color: var(--buttonTextColor);
     opacity: 0;
     transition: opacity var(--durationM) ease var(--buttonLoaderDelay);
 
@@ -156,12 +114,10 @@
   }
 
   .icon {
-    transition-property: opacity, fill;
-    transition-duration: var(--durationS);
-    transition-timing-function: var(--bezierFastoutSlowin);
+    transition: opacity var(--durationS) var(--bezierOut);
 
     @media (--mediaUseMotion) {
-      transition-property: transform, opacity, fill;
+      transition-property: transform, opacity;
     }
 
     &[data-start='true'] {
@@ -174,7 +130,7 @@
 
     @media (--mediaUseMotion) {
       .button:hover &[data-shift='true'] {
-        transform: translate3d(var(--spaceXS), 0, 0);
+        transform: translate3d(3px, 0, 0);
       }
     }
 

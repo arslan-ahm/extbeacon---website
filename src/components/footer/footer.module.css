@@ -1,24 +1,101 @@
 @layer components {
   .footer {
-    --lineHeightBody: 1.1;
-
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: center;
-    width: 100vw;
-    padding: var(--space3XL) var(--spaceL);
-    z-index: var(--zIndex2);
+    width: 100%;
+    border-top: 1px solid var(--border);
+    background: var(--background);
     position: relative;
+    z-index: var(--zIndex2);
+  }
+
+  .inner {
+    max-width: var(--maxWidthXL);
+    margin: 0 auto;
+    padding: var(--space3XL) var(--spaceOuter) var(--spaceXL);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--spaceXL) var(--space2XL);
+
+    @media (--mediaMobile) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .brand {
+    display: grid;
+    gap: var(--spaceS);
+    justify-items: start;
+  }
+
+  .logo {
+    display: inline-flex;
+    text-decoration: none;
+    border-radius: var(--radiusInput);
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+  }
+
+  .tagline {
+    margin: 0;
     color: var(--textLight);
+    font-size: var(--fontSizeBodyS);
   }
 
-  .link {
-    display: inline-flex;
+  .links {
+    display: grid;
+    gap: var(--spaceM);
+    justify-items: end;
+
+    @media (--mediaMobile) {
+      justify-items: start;
+    }
   }
 
-  .date {
-    padding-right: var(--spaceXS);
-    display: inline-flex;
+  .email {
+    color: var(--textTitle);
+    font-size: var(--fontSizeBodyL);
+    font-weight: var(--fontWeightMedium);
+    text-decoration: none;
+    background: linear-gradient(var(--ember), var(--ember)) no-repeat left bottom / 0 1px;
+    transition: background-size var(--durationM) var(--bezierOut);
+
+    &:hover {
+      background-size: 100% 1px;
+    }
+  }
+
+  .social {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: var(--spaceXS);
+  }
+
+  .socialLink {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radiusPill);
+    color: var(--textLight);
+    transition: color var(--durationXS) var(--bezierOut),
+      background-color var(--durationXS) var(--bezierOut);
+
+    &:hover {
+      color: var(--textTitle);
+      background: color-mix(in srgb, var(--text) 6%, transparent);
+    }
+  }
+
+  .legal {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding-top: var(--spaceL);
+    border-top: 1px solid var(--border);
+    color: var(--textLight);
+    font-size: var(--fontSizeBodyXS);
   }
 }

@@ -1,232 +1,137 @@
 'use client';
 
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import RouterLink from 'next/link';
 import { usePathname } from 'next/navigation';
-import { type MouseEvent, useEffect, useState } from 'react';
-import { Icon } from '~/components/icon';
-import { Monogram } from '~/components/monogram';
-import { useTheme } from '~/components/theme-provider';
-import { tokens } from '~/components/theme-provider/theme';
-import { Transition } from '~/components/transition';
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '~/components/button';
+import { Logo } from '~/components/logo';
 import { config } from '~/config';
-import { useScrollToHash, useWindowSize } from '~/hooks';
-import { cssProps, media, msToNum, numToMs } from '~/utils/style';
-import { articlesNavLink, navLinks, socialLinks } from './nav-data';
+import { ctaLink, getNavLinks, type NavOptions } from './nav-data';
 import { NavToggle } from './nav-toggle';
 import styles from './navbar.module.css';
 import { ThemeToggle } from './theme-toggle';
 
-interface Measurement {
-  element: HTMLElement;
-  top: number;
-  bottom: number;
-}
+gsap.registerPlugin(ScrollTrigger);
 
-export function Navbar({ hasArticles = false }: { hasArticles?: boolean }) {
-  const [current, setCurrent] = useState<string>();
+export function Navbar(options: NavOptions) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [target, setTarget] = useState<string | null>(null);
-  const { theme } = useTheme();
+  const [scrolled, setScrolled] = useState(false);
+  const sentinel = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const hash = useHash();
-  const windowSize = useWindowSize();
-  const isMobile = windowSize.width <= media.mobile || windowSize.height <= 696;
-  const scrollToHash = useScrollToHash();
-  const links = hasArticles
-    ? [...navLinks.slice(0, -1), articlesNavLink, ...navLinks.slice(-1)]
-    : navLinks;
+  const links = getNavLinks(options);
 
+  // A 1px sentinel at the top of the page tells us when the bar sits over content
   useEffect(() => {
-    // Prevent ssr mismatch by storing this in state
-    setCurrent(`${pathname}${hash}`);
-  }, [pathname, hash]);
-
-  // Handle smooth scroll nav items
-  useEffect(() => {
-    if (!target || pathname !== '/') return;
-    setCurrent(`${pathname}${target}`);
-    scrollToHash(target, () => setTarget(null));
-  }, [pathname, scrollToHash, target]);
-
-  // Handle swapping the theme when intersecting with inverse themed elements
-  // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure on resize and navigation
-  useEffect(() => {
-    const navItems = document.querySelectorAll<HTMLElement>('[data-navbar-item]');
-    const inverseTheme = theme === 'dark' ? 'light' : 'dark';
-    const { innerHeight } = window;
-
-    let navItemMeasurements: Measurement[] = [];
-
-    const isOverlap = (rect1: Measurement, rect2: Measurement, scrollY: number) =>
-      !(rect1.bottom - scrollY < rect2.top || rect1.top - scrollY > rect2.bottom);
-
-    const resetNavTheme = () => {
-      for (const measurement of navItemMeasurements) {
-        measurement.element.dataset.theme = '';
-      }
-    };
-
-    const handleInversion = () => {
-      const invertedElements = document.querySelectorAll<HTMLElement>(
-        `[data-theme='${inverseTheme}'][data-invert]`
-      );
-
-      const inverseMeasurements = Array.from(invertedElements).map(item => ({
-        element: item,
-        top: item.offsetTop,
-        bottom: item.offsetTop + item.offsetHeight,
-      }));
-
-      const { scrollY } = window;
-
-      resetNavTheme();
-
-      for (const inverseMeasurement of inverseMeasurements) {
-        if (
-          inverseMeasurement.top - scrollY > innerHeight ||
-          inverseMeasurement.bottom - scrollY < 0
-        ) {
-          continue;
-        }
-
-        for (const measurement of navItemMeasurements) {
-          measurement.element.dataset.theme = isOverlap(
-            inverseMeasurement,
-            measurement,
-            scrollY
-          )
-            ? inverseTheme
-            : '';
-        }
-      }
-    };
-
-    // Currently only the light theme has dark full-width elements
-    if (theme === 'light') {
-      navItemMeasurements = Array.from(navItems).map(item => {
-        const rect = item.getBoundingClientRect();
-        return { element: item, top: rect.top, bottom: rect.bottom };
-      });
-
-      document.addEventListener('scroll', handleInversion);
-      handleInversion();
-    }
-
-    return () => {
-      document.removeEventListener('scroll', handleInversion);
-      resetNavTheme();
-    };
-  }, [theme, windowSize, pathname]);
-
-  // Check if a nav item should be active
-  const getCurrent = (url = '') => {
-    const nonTrailing = current?.endsWith('/') ? current.slice(0, -1) : current;
-    return url === nonTrailing ? 'page' : undefined;
-  };
-
-  // Store the current hash to scroll to
-  const handleNavItemClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    const hash = event.currentTarget.href.split('#')[1];
-    setTarget(null);
-
-    if (hash && pathname === '/') {
-      setTarget(`#${hash}`);
-      event.preventDefault();
-    }
-  };
-
-  const handleMobileNavClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    handleNavItemClick(event);
-    if (menuOpen) setMenuOpen(false);
-  };
-
-  return (
-    <header className={styles.navbar}>
-      <RouterLink
-        href={pathname === '/' ? '/#intro' : '/'}
-        data-navbar-item
-        className={styles.logo}
-        aria-label={`${config.name}, ${config.tagline}`}
-        onClick={handleMobileNavClick}
-      >
-        <Monogram highlight />
-      </RouterLink>
-      <NavToggle onClick={() => setMenuOpen(!menuOpen)} menuOpen={menuOpen} />
-      <nav className={styles.nav}>
-        <div className={styles.navList}>
-          {links.map(({ label, pathname: to }) => (
-            <RouterLink
-              href={to}
-              key={label}
-              data-navbar-item
-              className={styles.navLink}
-              aria-current={getCurrent(to)}
-              onClick={handleNavItemClick}
-            >
-              {label}
-            </RouterLink>
-          ))}
-        </div>
-        <NavbarIcons desktop />
-      </nav>
-      <Transition unmount in={menuOpen} timeout={msToNum(tokens.base.durationL)}>
-        {({ visible, nodeRef }) => (
-          <nav className={styles.mobileNav} data-visible={visible} ref={nodeRef}>
-            {links.map(({ label, pathname: to }, index) => (
-              <RouterLink
-                href={to}
-                key={label}
-                className={styles.mobileNavLink}
-                data-visible={visible}
-                aria-current={getCurrent(to)}
-                onClick={handleMobileNavClick}
-                style={cssProps({
-                  transitionDelay: numToMs(msToNum(tokens.base.durationS) + index * 50),
-                })}
-              >
-                {label}
-              </RouterLink>
-            ))}
-            <NavbarIcons />
-            <ThemeToggle isMobile />
-          </nav>
-        )}
-      </Transition>
-      {!isMobile && <ThemeToggle data-navbar-item />}
-    </header>
-  );
-}
-
-function NavbarIcons({ desktop }: { desktop?: boolean }) {
-  return (
-    <div className={styles.navIcons}>
-      {socialLinks.map(({ label, url, icon }) => (
-        <a
-          key={label}
-          data-navbar-item={desktop || undefined}
-          className={styles.navIconLink}
-          aria-label={label}
-          href={url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Icon className={styles.navIcon} icon={icon} />
-        </a>
-      ))}
-    </div>
-  );
-}
-
-/** Current `location.hash`, kept in sync with hash changes. Empty during SSR. */
-function useHash(): string {
-  const [hash, setHash] = useState('');
-
-  useEffect(() => {
-    const update = () => setHash(window.location.hash);
-    update();
-    window.addEventListener('hashchange', update);
-    return () => window.removeEventListener('hashchange', update);
+    const node = sentinel.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setScrolled(!entry?.isIntersecting);
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
-  return hash;
+  // Out of the way while reading down the page; back the moment you scroll up
+  const header = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = header.current;
+    if (!el) return;
+    const trigger = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: self => {
+        const away = self.direction === 1 && self.scroll() > 240;
+        el.toggleAttribute('data-hidden', away);
+      },
+    });
+    return () => trigger.kill();
+  }, []);
+
+  // Close the menu on navigation and on Escape
+  // biome-ignore lint/correctness/useExhaustiveDependencies: close whenever the route changes
+  useEffect(() => setMenuOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.documentElement.dataset.menuOpen = 'true';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      delete document.documentElement.dataset.menuOpen;
+    };
+  }, [menuOpen]);
+
+  const isCurrent = (href: string) =>
+    !href.includes('#') && pathname.startsWith(href) ? 'page' : undefined;
+
+  return (
+    <>
+      <div ref={sentinel} className={styles.sentinel} aria-hidden />
+      <header
+        ref={header}
+        className={styles.navbar}
+        data-scrolled={scrolled || menuOpen}
+        data-menu={menuOpen || undefined}
+      >
+        <div className={styles.inner}>
+          <RouterLink href="/" className={styles.logo} aria-label={`${config.name} home`}>
+            <Logo />
+          </RouterLink>
+          <nav className={styles.nav} aria-label="Main">
+            <ul className={styles.navList}>
+              {links.map(({ label, href }) => (
+                <li key={label}>
+                  <RouterLink
+                    href={href}
+                    className={styles.navLink}
+                    aria-current={isCurrent(href)}
+                  >
+                    {label}
+                  </RouterLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className={styles.actions}>
+            <ThemeToggle />
+            <Button href={ctaLink.href} size="s" className={styles.cta}>
+              {ctaLink.label}
+            </Button>
+            <NavToggle
+              menuOpen={menuOpen}
+              controls="mobile-menu"
+              onClick={() => setMenuOpen(open => !open)}
+            />
+          </div>
+        </div>
+        <nav
+          id="mobile-menu"
+          className={styles.mobileNav}
+          data-open={menuOpen}
+          aria-label="Main"
+          hidden={!menuOpen}
+        >
+          <ul className={styles.mobileList}>
+            {[...links, ctaLink].map(({ label, href }, index) => (
+              <li key={label} style={{ '--index': index } as React.CSSProperties}>
+                <RouterLink
+                  href={href}
+                  className={styles.mobileLink}
+                  aria-current={isCurrent(href)}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {label}
+                </RouterLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+    </>
+  );
 }
