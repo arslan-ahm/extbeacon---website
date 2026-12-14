@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { config } from '~/config';
+import { projects } from '~/content/work';
 import { getPosts } from '~/lib/posts.server';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -8,6 +9,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: config.url, changeFrequency: 'monthly', priority: 1 },
+    ...(projects.length
+      ? [
+          {
+            url: `${config.url}/work`,
+            changeFrequency: 'monthly' as const,
+            priority: 0.9,
+          },
+          ...projects.map(project => ({
+            url: `${config.url}/work/${project.slug}`,
+            changeFrequency: 'yearly' as const,
+            priority: 0.8,
+          })),
+        ]
+      : []),
+    { url: `${config.url}/services`, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${config.url}/studio`, changeFrequency: 'yearly', priority: 0.7 },
     { url: `${config.url}/contact`, changeFrequency: 'yearly', priority: 0.6 },
     ...(articles.length
       ? [
