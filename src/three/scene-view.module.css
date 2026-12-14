@@ -1,0 +1,24 @@
+@layer components {
+  .scene {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .fallback,
+  .view {
+    position: absolute;
+    inset: 0;
+  }
+
+  .fallback {
+    display: grid;
+    place-items: center;
+    transition: opacity var(--durationL) var(--bezierOut);
+
+    /* Stays visible briefly so the 3D fades in over it rather than popping */
+    &[data-hidden='true'] {
+      opacity: 0;
+      transition-delay: 300ms;
+    }
+  }
+}

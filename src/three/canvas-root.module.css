@@ -1,0 +1,17 @@
+@layer layout {
+  /* Above page content so device scenes are never hidden by section backgrounds,
+     below the navbar, and transparent to the pointer. */
+  .canvas {
+    position: fixed !important;
+    inset: 0;
+    width: 100vw !important;
+    height: 100dvh !important;
+    pointer-events: none;
+    z-index: var(--zIndex3);
+  }
+
+  /* With the home world on, the canvas is the page's backdrop and content sits on it */
+  :global(html[data-world]) .canvas {
+    z-index: 0;
+  }
+}
