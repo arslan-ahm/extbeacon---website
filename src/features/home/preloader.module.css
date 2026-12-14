@@ -1,0 +1,88 @@
+@layer components {
+  .preloader {
+    position: fixed;
+    inset: 0;
+    z-index: var(--zIndex5);
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: var(--spaceXL);
+    background: var(--background);
+    transition:
+      opacity 0.7s var(--bezierOut) 0.15s,
+      visibility 0s linear 0.85s;
+
+    /* Fail-safe: if script never runs, the overlay still clears */
+    animation: preloader-failsafe 0s linear 7s forwards;
+
+    &[data-state='exit'] {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    &[data-state='off'] {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      display: none;
+    }
+  }
+
+  :global(html[data-returning]) .preloader {
+    display: none;
+  }
+
+  @keyframes preloader-failsafe {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  .orb {
+    display: grid;
+    grid-template-columns: repeat(6, 14px);
+    grid-template-rows: repeat(6, 14px);
+    gap: 4px;
+  }
+
+  .cell {
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    transform: scale(0.55);
+    transition:
+      transform 0.45s var(--bezierOut),
+      background-color 0.3s ease;
+
+    &[data-lit] {
+      background: var(--text);
+      transform: scale(1);
+    }
+
+    &[data-accent][data-lit] {
+      background: var(--ember);
+    }
+
+    .preloader[data-state='exit'] & {
+      transform: scale(1.6);
+      opacity: 0;
+      transition:
+        transform 0.7s var(--bezierOut),
+        opacity 0.5s ease;
+    }
+  }
+
+  .count {
+    margin: 0;
+    font-size: var(--fontSizeBodyS);
+    font-variant-numeric: tabular-nums;
+    color: var(--textLight);
+    min-width: 3ch;
+    text-align: center;
+
+    &::after {
+      content: '%';
+    }
+  }
+}

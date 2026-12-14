@@ -1,115 +1,111 @@
-import serviceThreeD from '~/assets/textures/service-3d.jpg';
-import serviceThreeDLarge from '~/assets/textures/service-3d-large.jpg';
-import serviceThreeDPlaceholder from '~/assets/textures/service-3d-placeholder.jpg';
-import serviceMobileOne from '~/assets/textures/service-mobile-1.jpg';
-import serviceMobileOneLarge from '~/assets/textures/service-mobile-1-large.jpg';
-import serviceMobileOnePlaceholder from '~/assets/textures/service-mobile-1-placeholder.jpg';
-import serviceMobileTwo from '~/assets/textures/service-mobile-2.jpg';
-import serviceMobileTwoLarge from '~/assets/textures/service-mobile-2-large.jpg';
-import serviceMobileTwoPlaceholder from '~/assets/textures/service-mobile-2-placeholder.jpg';
-import serviceWeb from '~/assets/textures/service-web.jpg';
-import serviceWebLarge from '~/assets/textures/service-web-large.jpg';
-import serviceWebPlaceholder from '~/assets/textures/service-web-placeholder.jpg';
+import type { StageName } from '~/three/voxels/targets';
 
 /**
- * COPY: all home page wording lives here. Replace with ExtBeacon's real copy.
- * Screen textures are generated placeholders until real case studies exist.
+ * COPY: every word on the home page lives here, so the owner can edit it in one place.
+ * Nothing here claims a client, number or result; add those only when they are real.
  */
-
-export interface ServiceTexture {
-  srcSet: string;
-  placeholder: string;
-}
-
-export interface Service {
-  id: string;
-  title: string;
-  description: string;
-  buttonText: string;
-  buttonLink: string;
-  alternate?: boolean;
-  model: {
-    type: 'laptop' | 'phone';
-    alt: string;
-    textures: ServiceTexture[];
-  };
-}
 
 export const homeMeta = {
   title: 'Digital product studio',
   description:
-    'ExtBeacon designs and builds fast, scalable web apps, mobile apps and interactive 3D experiences for growing businesses.',
+    'ExtBeacon designs and builds websites, apps and software that people remember and businesses grow on.',
 };
 
-export const services: Service[] = [
-  {
-    id: 'services-1',
-    title: 'Web apps that scale with you',
-    description:
-      'Fast, secure web platforms and dashboards, built on a modern stack and ready to grow with your business.',
-    buttonText: 'Start a project',
-    buttonLink: '/contact',
-    model: {
-      type: 'laptop',
-      alt: 'A web dashboard designed by ExtBeacon',
-      textures: [
-        {
-          srcSet: `${serviceWeb.src} 1280w, ${serviceWebLarge.src} 2560w`,
-          placeholder: serviceWebPlaceholder.src,
-        },
-      ],
-    },
-  },
-  {
-    id: 'services-2',
-    alternate: true,
-    title: 'Mobile apps people enjoy',
-    description:
-      'Native-feeling iOS and Android apps, from first prototype to App Store launch.',
-    buttonText: 'Start a project',
-    buttonLink: '/contact',
-    model: {
-      type: 'phone',
-      alt: 'Two mobile app screens designed by ExtBeacon',
-      textures: [
-        {
-          srcSet: `${serviceMobileOne.src} 375w, ${serviceMobileOneLarge.src} 750w`,
-          placeholder: serviceMobileOnePlaceholder.src,
-        },
-        {
-          srcSet: `${serviceMobileTwo.src} 375w, ${serviceMobileTwoLarge.src} 750w`,
-          placeholder: serviceMobileTwoPlaceholder.src,
-        },
-      ],
-    },
-  },
-  {
-    id: 'services-3',
-    title: 'Interactive 3D experiences',
-    description:
-      'Real-time 3D on the web, from product showcases to immersive brand sites, built to run smoothly on every device.',
-    buttonText: 'Start a project',
-    buttonLink: '/contact',
-    model: {
-      type: 'laptop',
-      alt: 'A real-time 3D scene editor designed by ExtBeacon',
-      textures: [
-        {
-          srcSet: `${serviceThreeD.src} 1280w, ${serviceThreeDLarge.src} 2560w`,
-          placeholder: serviceThreeDPlaceholder.src,
-        },
-      ],
-    },
-  },
-];
+export const cta = { label: 'Start a project', href: '/contact' };
 
-export const about = {
-  heading: 'About ExtBeacon',
-  tag: 'About us',
-  paragraphs: [
-    'ExtBeacon is a digital product studio. We help startups and growing businesses turn ideas into fast, reliable software, from the first sketch to launch and beyond.',
-    'We care about the details that make products feel great: thoughtful design, smooth motion, solid engineering and accessibility from day one.',
+export const hero = {
+  title: 'Made to stand out.',
+  subtitle: 'We design and build websites, apps and software that people remember.',
+  secondary: { label: 'What we build', href: '#services' },
+};
+
+export const story = {
+  line: 'Every pixel, placed with purpose.',
+  body: 'From the first sketch to the last line of code, we design and build the whole product in one studio.',
+};
+
+export interface ServiceItem {
+  id: string;
+  title: string;
+  description: string;
+  stage: StageName;
+  /** Brand-screen label shown on the device while this service is on screen */
+  points: string[];
+}
+
+export const servicesSection = {
+  title: 'What we build',
+  items: [
+    {
+      id: 'web',
+      title: 'Websites and web apps',
+      description:
+        'Fast, accessible sites and web platforms on a modern stack, built to grow with your business.',
+      stage: 'laptop',
+      points: ['Marketing sites', 'Web platforms', 'E-commerce'],
+    },
+    {
+      id: 'mobile',
+      title: 'Mobile apps',
+      description:
+        'iOS and Android apps that feel native, from first prototype to store release.',
+      stage: 'phone',
+      points: ['iOS', 'Android', 'Cross-platform'],
+    },
+    {
+      id: 'software',
+      title: 'Software and platforms',
+      description:
+        'Dashboards, internal tools and cloud platforms that replace spreadsheets and manual work.',
+      stage: 'tablet',
+      points: ['Dashboards', 'Internal tools', 'Cloud'],
+    },
+    {
+      id: 'interactive',
+      title: '3D and interactive',
+      description:
+        'Real-time 3D and motion for launches and products, like the pixels on this page.',
+      stage: 'orb',
+      points: ['WebGL', 'Motion', 'Launch sites'],
+    },
+  ] satisfies ServiceItem[],
+};
+
+export const processSection = {
+  title: 'How we work',
+  steps: [
+    {
+      title: 'Discover',
+      description:
+        'We learn your business, your users and what success looks like, then agree on scope and cost.',
+    },
+    {
+      title: 'Design',
+      description:
+        'Flows, interfaces and prototypes you can click through before code is written.',
+    },
+    {
+      title: 'Build',
+      description:
+        'Regular releases you can try, on a stack chosen for speed, security and scale.',
+    },
+    {
+      title: 'Launch',
+      description: 'We ship, measure what matters and keep improving after go-live.',
+    },
   ],
-  cta: 'Start a conversation',
-  imageAlt: 'The ExtBeacon mark, a beacon sending out signal rings',
+};
+
+export const closing = {
+  title: 'Have a project in mind?',
+  subtitle: 'Tell us what you are building, and we will get back to you.',
+  disciplines: [
+    'Websites',
+    'Web apps',
+    'iOS apps',
+    'Android apps',
+    'Platforms',
+    'Real-time 3D',
+    'Product design',
+  ],
 };

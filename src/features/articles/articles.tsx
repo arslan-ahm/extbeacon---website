@@ -4,7 +4,6 @@ import { useReducedMotion } from 'motion/react';
 import RouterLink from 'next/link';
 import { useEffect, useState } from 'react';
 import { Button } from '~/components/button';
-import { DecoderText } from '~/components/decoder-text';
 import { Divider } from '~/components/divider';
 import { Footer } from '~/components/footer';
 import { Heading } from '~/components/heading';
@@ -139,7 +138,7 @@ export function Articles({
   const postsHeader = (
     <header className={styles.header}>
       <Heading className={styles.heading} level={5} as="h1">
-        <DecoderText text="Latest articles" />
+        Latest articles
       </Heading>
       <Barcode className={styles.barcode} />
     </header>

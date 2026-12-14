@@ -1,0 +1,461 @@
+@layer components {
+  /*
+    The home page is a set of scroll chapters laid over the 3D world. Each chapter
+    pins its text panel (sticky) while the pixels change shape behind it. The 3D
+    takes one side on landscape screens and the top half on portrait ones
+    (matching the world's camera, which switches at an aspect ratio of 0.9).
+  */
+  .page {
+    --pageWidth: min(var(--maxWidthXL), 100% - var(--spaceOuter) * 2);
+    --panelWidth: min(500px, 42vw);
+    --scrim: linear-gradient(
+      to top,
+      var(--background) 0%,
+      color-mix(in srgb, var(--background) 88%, transparent) 55%,
+      transparent 100%
+    );
+
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------------------------------------------------------------- hero */
+  .hero {
+    width: var(--pageWidth);
+    margin: 0 auto;
+    min-height: 100dvh;
+    padding-block: calc(var(--navHeight) + var(--spaceXL)) var(--space3XL);
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    align-items: center;
+
+    @media (max-aspect-ratio: 9/10) {
+      grid-template-columns: 1fr;
+      align-items: end;
+      padding-bottom: var(--space2XL);
+    }
+  }
+
+  .heroCopy {
+    display: grid;
+    gap: var(--spaceL);
+    justify-items: start;
+  }
+
+  .heroTitle {
+    margin: 0;
+    font-size: clamp(3.5rem, 9.4vw, 9.25rem);
+    font-weight: var(--fontWeightSemibold);
+    letter-spacing: -0.045em;
+    line-height: 0.92;
+    color: var(--textTitle);
+    max-width: 7ch;
+    /* Keeps the masked lines from clipping descenders */
+    padding-bottom: 0.06em;
+
+    @media (max-aspect-ratio: 9/10) {
+      font-size: clamp(3rem, 15vw, 6rem);
+    }
+  }
+
+  /* Inner pages: longer titles, so smaller type and a wider measure */
+  .heroTitle[data-size='page'] {
+    max-width: 12ch;
+    font-size: clamp(3rem, 6.6vw, 6.5rem);
+    line-height: 0.96;
+  }
+
+  .heroSubtitle {
+    margin: 0;
+    max-width: 30ch;
+    font-size: var(--fontSizeBodyL);
+    line-height: 1.5;
+    color: var(--textBody);
+  }
+
+  .heroActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spaceL);
+    margin-top: var(--spaceS);
+  }
+
+  /* The flat mark stands in for the 3D orb when there is no canvas */
+  .heroStatic {
+    display: none;
+    justify-self: center;
+
+    :global(html[data-tier='static']) & {
+      display: block;
+
+      @media (max-aspect-ratio: 9/10) {
+        grid-row: 1;
+        margin-block: var(--space2XL);
+      }
+    }
+  }
+
+  .heroMark {
+    width: min(360px, 60vw);
+    height: auto;
+    color: var(--text);
+  }
+
+  /* ------------------------------------------------------------ chapters */
+  .chapter {
+    position: relative;
+    min-height: 160vh;
+
+    &[data-tall] {
+      min-height: 190vh;
+    }
+  }
+
+  .sticky {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    width: var(--pageWidth);
+    margin: 0 auto;
+    display: grid;
+    align-items: center;
+    padding-top: var(--navHeight);
+
+    @media (max-aspect-ratio: 9/10) {
+      width: 100%;
+      align-items: end;
+      padding: 0;
+    }
+  }
+
+  .panel {
+    width: var(--panelWidth);
+    display: grid;
+    gap: var(--spaceL);
+    justify-items: start;
+
+    &[data-align='end'] {
+      justify-self: end;
+    }
+
+    &[data-align='center'] {
+      justify-self: center;
+    }
+
+    @media (max-aspect-ratio: 9/10) {
+      width: 100%;
+      justify-self: stretch !important;
+      padding: var(--space3XL) var(--spaceOuter) var(--space2XL);
+      background: var(--scrim);
+    }
+  }
+
+  .kinetic {
+    margin: 0;
+    font-size: clamp(2.5rem, 5.2vw, 5rem);
+    font-weight: var(--fontWeightSemibold);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--textTitle);
+    text-wrap: balance;
+  }
+
+  .label {
+    margin: 0;
+    font-size: var(--fontSizeBodyM);
+    font-weight: var(--fontWeightMedium);
+    color: var(--accent);
+  }
+
+  .chapterTitle {
+    margin: 0;
+    font-size: clamp(2.25rem, 4vw, 3.75rem);
+    font-weight: var(--fontWeightSemibold);
+    letter-spacing: var(--letterSpacingTitle);
+    line-height: var(--lineHeightTitle);
+    color: var(--textTitle);
+    text-wrap: balance;
+  }
+
+  .body {
+    margin: 0;
+    max-width: 40ch;
+    text-wrap: pretty;
+    font-size: var(--fontSizeBodyL);
+    line-height: 1.55;
+    color: var(--textBody);
+  }
+
+  .meta,
+  .tags {
+    margin: 0;
+    font-size: var(--fontSizeBodyS);
+    color: var(--textLight);
+  }
+
+  /* Which of the four services is on screen: four pixels, the current one Ember */
+  .rail {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--text) 18%, transparent);
+    }
+
+    & li[data-current] {
+      background: var(--accent);
+    }
+  }
+
+  .points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spaceS);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      padding: 6px 14px;
+      border-radius: var(--radiusPill);
+      border: 1px solid var(--border);
+      font-size: var(--fontSizeBodyS);
+      color: var(--textBody);
+      background: color-mix(in srgb, var(--background) 60%, transparent);
+    }
+  }
+
+  /* ------------------------------------------------------------- process */
+  .process {
+    position: relative;
+    min-height: 420vh;
+  }
+
+  .processSticky {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    width: var(--pageWidth);
+    margin: 0 auto;
+    padding-block: calc(var(--navHeight) + var(--spaceXL)) var(--space2XL);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+
+    @media (max-aspect-ratio: 9/10) {
+      width: 100%;
+      padding-inline: var(--spaceOuter);
+    }
+  }
+
+  .processTitle {
+    margin: 0;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: var(--fontWeightSemibold);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--textTitle);
+  }
+
+  .steps {
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--spaceXL);
+    /* A scrim keeps the steps readable when a pillar passes behind them */
+    margin: 0 calc(var(--spaceOuter) * -1);
+    padding: var(--space4XL) var(--spaceOuter) 0;
+    background: var(--scrim);
+    list-style: none;
+
+    @media (max-aspect-ratio: 9/10) {
+      grid-template-columns: 1fr;
+      gap: 0;
+      margin-inline: calc(var(--spaceOuter) * -1);
+      padding: var(--space2XL) var(--spaceOuter) 0;
+      background: var(--scrim);
+    }
+  }
+
+  .step {
+    display: grid;
+    gap: var(--spaceS);
+    align-content: start;
+    padding-top: var(--spaceM);
+    border-top: 2px solid var(--border);
+    opacity: 0.4;
+    transition:
+      opacity var(--durationM) ease,
+      border-color var(--durationM) ease;
+
+    &[data-done] {
+      opacity: 0.7;
+    }
+
+    &[data-current] {
+      opacity: 1;
+      border-top-color: var(--accent);
+    }
+
+    /* On portrait screens only the current step is shown, so the pillars stay visible */
+    @media (max-aspect-ratio: 9/10) {
+      display: none;
+      border-top: 0;
+
+      &[data-current] {
+        display: grid;
+      }
+    }
+  }
+
+  .stepTitle {
+    margin: 0;
+    font-size: var(--fontSizeH5);
+    font-weight: var(--fontWeightSemibold);
+    color: var(--textTitle);
+  }
+
+  .stepBody {
+    margin: 0;
+    font-size: var(--fontSizeBodyS);
+    line-height: 1.55;
+    color: var(--textBody);
+  }
+
+  /* ------------------------------------------------------------- closing */
+  .closing {
+    position: relative;
+    min-height: 130vh;
+    display: grid;
+    align-content: end;
+    gap: var(--space3XL);
+    padding-bottom: var(--space2XL);
+    overflow: hidden;
+  }
+
+  .closingCopy {
+    width: var(--pageWidth);
+    margin: 0 auto;
+    display: grid;
+    gap: var(--spaceL);
+    justify-items: start;
+
+    @media (max-aspect-ratio: 9/10) {
+      width: 100%;
+      padding: var(--space3XL) var(--spaceOuter) 0;
+      background: var(--scrim);
+    }
+  }
+
+  .closingTitle {
+    margin: 0;
+    max-width: 9ch;
+    font-size: clamp(3rem, 8vw, 8rem);
+    font-weight: var(--fontWeightSemibold);
+    letter-spacing: -0.045em;
+    line-height: 0.94;
+    color: var(--textTitle);
+  }
+
+  .bigCta {
+    min-height: 64px;
+    padding-inline: 32px;
+    font-size: var(--fontSizeBodyL);
+  }
+
+  /* The page's one marquee: what we make, separated by pixels */
+  .marquee {
+    display: flex;
+    width: 100%;
+    overflow: hidden;
+    border-block: 1px solid var(--border);
+    background: color-mix(in srgb, var(--background) 70%, transparent);
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+
+  .marqueeTrack {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin: 0;
+    padding: var(--spaceL) 0;
+    list-style: none;
+    animation: marquee 38s linear infinite;
+
+    & li {
+      display: flex;
+      align-items: center;
+      gap: var(--space2XL);
+      padding-right: var(--space2XL);
+      font-size: clamp(1.5rem, 3vw, 2.5rem);
+      font-weight: var(--fontWeightSemibold);
+      letter-spacing: -0.03em;
+      color: var(--textTitle);
+      white-space: nowrap;
+    }
+
+    & li::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  .visuallyHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* --------------------------------------------------------- static tier */
+  /* No 3D: the chapters become ordinary sections, nothing tall or pinned */
+  :global(html[data-tier='static']) {
+    & .chapter,
+    & .chapter[data-tall],
+    & .process {
+      min-height: auto;
+    }
+
+    & .sticky,
+    & .processSticky {
+      position: static;
+      height: auto;
+      padding-block: var(--space4XL);
+    }
+
+    & .panel {
+      background: none;
+    }
+
+    & .step {
+      display: grid;
+      opacity: 1;
+    }
+
+    & .closing {
+      min-height: auto;
+      padding-top: var(--space4XL);
+    }
+  }
+}
