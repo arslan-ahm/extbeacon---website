@@ -10,17 +10,22 @@
      */
     --animFadeIn: fade-in;
     --animReveal: reveal;
+    --animMenuItem: menu-item;
+    scroll-padding-top: calc(var(--navHeight) + var(--spaceL));
+  }
+
+  html[data-menu-open] body {
+    overflow: hidden;
   }
 
   html, body {
     font-family: var(--fontStack);
     font-weight: var(--fontWeightRegular);
     background-color: var(--background);
-    transition: var(--durationM) ease;
-    transition-property: background, opacity;
     color: var(--textBody);
-    width: 100vw;
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     opacity: 1;
 
     &:focus {
@@ -34,16 +39,23 @@
 
   ::selection {
     background: var(--accent);
-    color: var(--black);
+    color: var(--ink);
   }
 
   :focus {
-    outline: 4px solid var(--text);
-    outline-offset: 4px;
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 
   :focus:not(:focus-visible) {
     outline: none;
+  }
+
+  @keyframes menu-item {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
   }
 
   @keyframes fade-in {

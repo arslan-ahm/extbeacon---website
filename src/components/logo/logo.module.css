@@ -1,0 +1,25 @@
+@layer components {
+  .mark {
+    display: block;
+    flex: none;
+    color: var(--textTitle);
+  }
+
+  .accent {
+    fill: var(--ember);
+  }
+
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--textTitle);
+  }
+
+  .wordmark {
+    font-size: calc((21 / 16) * 1rem);
+    font-weight: var(--fontWeightSemibold);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+}

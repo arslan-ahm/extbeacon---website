@@ -6,11 +6,24 @@ export const themeNames = ['dark', 'light'] as const satisfies readonly ThemeNam
 type TokenValue = string | number;
 export type Tokens = Record<string, TokenValue>;
 
+/** ExtBeacon brand colours. Fixed in both themes; also read by the 3D scenes. */
+export const brand = {
+  ink: '#111113',
+  porcelain: '#F4F4F1',
+  ember: '#FF5A1F',
+  stone: '#8B8D93',
+} as const;
+
 // Full list of tokens
 const baseTokens = {
   black: 'oklch(0% 0 0)',
   white: 'oklch(100% 0 0)',
+  ink: brand.ink,
+  porcelain: brand.porcelain,
+  ember: brand.ember,
+  stone: brand.stone,
   bezierFastoutSlowin: 'cubic-bezier(0.4, 0.0, 0.2, 1)',
+  bezierOut: 'cubic-bezier(0.16, 1, 0.3, 1)',
   durationXS: '200ms',
   durationS: '300ms',
   durationM: '400ms',
@@ -18,31 +31,36 @@ const baseTokens = {
   durationXL: '800ms',
   systemFontStack:
     'system-ui, -apple-system, BlinkMacSystemFont, San Francisco, Roboto, Segoe UI, Ubuntu, Helvetica Neue, sans-serif',
-  fontStack: 'var(--font-montserrat), var(--systemFontStack)',
+  fontStack: 'var(--font-urbanist), var(--systemFontStack)',
   monoFontStack:
     'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, Liberation Mono, Courier New, monospace',
-  japaneseFontStack:
-    'var(--font-ipa-gothic), ヒラギノ角ゴ Pro W3, Hiragino Kaku Gothic Pro, Hiragino Sans, Osaka, メイリオ, Meiryo, Segoe UI, sans-serif',
   fontWeightRegular: 400,
   fontWeightMedium: 500,
+  fontWeightSemibold: 600,
   fontWeightBold: 700,
-  fontSizeH0: pxToRem(140),
-  fontSizeH1: pxToRem(100),
-  fontSizeH2: pxToRem(58),
-  fontSizeH3: pxToRem(38),
+  fontSizeH0: pxToRem(112),
+  fontSizeH1: pxToRem(80),
+  fontSizeH2: pxToRem(56),
+  fontSizeH3: pxToRem(36),
   fontSizeH4: pxToRem(28),
-  fontSizeH5: pxToRem(24),
+  fontSizeH5: pxToRem(22),
   fontSizeBodyXL: pxToRem(22),
   fontSizeBodyL: pxToRem(20),
-  fontSizeBodyM: pxToRem(18),
-  fontSizeBodyS: pxToRem(16),
-  fontSizeBodyXS: pxToRem(14),
-  lineHeightTitle: '1.1',
-  lineHeightBody: '1.6',
+  fontSizeBodyM: pxToRem(17),
+  fontSizeBodyS: pxToRem(15),
+  fontSizeBodyXS: pxToRem(13),
+  lineHeightTitle: '1.05',
+  lineHeightBody: '1.65',
+  letterSpacingTitle: '-0.03em',
+  // Shape system: pill buttons, 20px cards and media, 12px inputs
+  radiusPill: '999px',
+  radiusCard: '20px',
+  radiusInput: '12px',
+  navHeight: '64px',
   maxWidthS: '540px',
   maxWidthM: '720px',
   maxWidthL: '1096px',
-  maxWidthXL: '1680px',
+  maxWidthXL: '1400px',
   spaceOuter: '64px',
   spaceXS: '4px',
   spaceS: '8px',
@@ -63,78 +81,84 @@ const baseTokens = {
 
 // Tokens that change based on viewport size
 const tokensDesktop = {
-  fontSizeH0: pxToRem(120),
-  fontSizeH1: pxToRem(80),
+  fontSizeH0: pxToRem(104),
 } satisfies Tokens;
 
 const tokensLaptop = {
   maxWidthS: '480px',
   maxWidthM: '640px',
   maxWidthL: '1000px',
-  maxWidthXL: '1100px',
   spaceOuter: '48px',
-  fontSizeH0: pxToRem(100),
-  fontSizeH1: pxToRem(70),
+  fontSizeH0: pxToRem(92),
+  fontSizeH1: pxToRem(68),
   fontSizeH2: pxToRem(50),
-  fontSizeH3: pxToRem(36),
+  fontSizeH3: pxToRem(34),
   fontSizeH4: pxToRem(26),
-  fontSizeH5: pxToRem(22),
+  fontSizeH5: pxToRem(21),
 } satisfies Tokens;
 
 const tokensTablet = {
-  fontSizeH0: pxToRem(80),
-  fontSizeH1: pxToRem(60),
-  fontSizeH2: pxToRem(48),
-  fontSizeH3: pxToRem(32),
+  spaceOuter: '32px',
+  fontSizeH0: pxToRem(76),
+  fontSizeH1: pxToRem(56),
+  fontSizeH2: pxToRem(44),
+  fontSizeH3: pxToRem(30),
   fontSizeH4: pxToRem(24),
   fontSizeH5: pxToRem(20),
 } satisfies Tokens;
 
 const tokensMobile = {
-  spaceOuter: '24px',
-  fontSizeH0: pxToRem(56),
-  fontSizeH1: pxToRem(40),
+  spaceOuter: '20px',
+  fontSizeH0: pxToRem(52),
+  fontSizeH1: pxToRem(42),
   fontSizeH2: pxToRem(34),
-  fontSizeH3: pxToRem(28),
+  fontSizeH3: pxToRem(26),
   fontSizeH4: pxToRem(22),
   fontSizeH5: pxToRem(18),
-  fontSizeBodyL: pxToRem(17),
+  fontSizeBodyL: pxToRem(18),
   fontSizeBodyM: pxToRem(16),
   fontSizeBodyS: pxToRem(14),
 } satisfies Tokens;
 
 const tokensMobileSmall = {
   spaceOuter: '16px',
-  fontSizeH0: pxToRem(42),
-  fontSizeH1: pxToRem(38),
-  fontSizeH2: pxToRem(28),
+  fontSizeH0: pxToRem(44),
+  fontSizeH1: pxToRem(36),
+  fontSizeH2: pxToRem(30),
   fontSizeH3: pxToRem(24),
   fontSizeH4: pxToRem(20),
 } satisfies Tokens;
 
-// Tokens that change based on theme
+// Tokens that change based on theme. Ember is the only accent. Text on Ember is
+// always Ink, because Porcelain on Ember fails WCAG AA at button sizes.
 const dark = {
-  background: 'oklch(17.76% 0 0)',
-  backgroundLight: 'oklch(21.78% 0 0)',
-  primary: 'oklch(84.42% 0.19 202.24)',
-  accent: 'oklch(84.42% 0.19 202.24)',
-  error: 'oklch(65.91% 0.249 13.76)',
-  text: 'var(--white)',
-  textTitle: 'var(--text)',
-  textBody: 'color-mix(in lab, var(--text) 80%, transparent)',
-  textLight: 'color-mix(in lab, var(--text) 60%, transparent)',
+  background: 'var(--ink)',
+  backgroundLight: '#1A1A1D',
+  surface2: '#232327',
+  border: 'color-mix(in srgb, var(--porcelain) 12%, transparent)',
+  primary: 'var(--ember)',
+  onPrimary: 'var(--ink)',
+  accent: 'var(--ember)',
+  error: '#FF7A7A',
+  text: 'var(--porcelain)',
+  textTitle: 'var(--porcelain)',
+  textBody: 'color-mix(in srgb, var(--porcelain) 82%, var(--ink))',
+  textLight: 'var(--stone)',
 } satisfies Tokens;
 
 const light = {
-  background: 'oklch(96.12% 0 0)',
-  backgroundLight: 'var(--white)',
-  primary: 'var(--black)',
-  accent: 'oklch(84.42% 0.19 202.24)',
-  error: 'oklch(63.17% 0.259 25.41)',
-  text: 'var(--black)',
-  textTitle: 'color-mix(in lab, var(--text) 90%, transparent)',
-  textBody: 'color-mix(in lab, var(--text) 75%, transparent)',
-  textLight: 'color-mix(in lab, var(--text) 55%, transparent)',
+  background: 'var(--porcelain)',
+  backgroundLight: '#FBFBF9',
+  surface2: '#E7E7E3',
+  border: 'color-mix(in srgb, var(--ink) 12%, transparent)',
+  primary: 'var(--ember)',
+  onPrimary: 'var(--ink)',
+  accent: 'var(--ember)',
+  error: '#B3261E',
+  text: 'var(--ink)',
+  textTitle: 'var(--ink)',
+  textBody: 'color-mix(in srgb, var(--ink) 84%, var(--porcelain))',
+  textLight: '#5C5E64',
 } satisfies Tokens;
 
 export const tokens = {
@@ -148,10 +172,10 @@ export const tokens = {
 
 export const themes: Record<ThemeName, Tokens> = { dark, light };
 
-/** Hex fallbacks for `<meta name="theme-color">`, which doesn't support oklch. */
+/** Hex values for `<meta name="theme-color">`. */
 export const themeColorMeta: Record<ThemeName, string> = {
-  dark: '#111',
-  light: '#F2F2F2',
+  dark: brand.ink,
+  light: brand.porcelain,
 };
 
 export function isThemeName(value: unknown): value is ThemeName {

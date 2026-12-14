@@ -1,11 +1,16 @@
 import { ImageResponse } from 'next/og';
+import { ORB_CELL, ORB_RADIUS, orbCells } from '~/components/logo/orb-cells';
+import { brand } from '~/components/theme-provider/theme';
 import { config } from '~/config';
 
-export const alt = `${config.name}: ${config.tagline}`;
+export const alt = `${config.name}: Made to stand out.`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-// Default social preview image. Phase 2 replaces this with final brand artwork.
+const ORB = 260;
+const k = ORB / 100;
+
+/** Social preview: the Pixel Orb, the wordmark and the tagline on Ink. */
 export default function OpengraphImage() {
   return new ImageResponse(
     <div
@@ -13,29 +18,36 @@ export default function OpengraphImage() {
         width: '100%',
         height: '100%',
         display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        padding: 96,
-        background: '#111111',
-        color: '#ffffff',
+        alignItems: 'center',
+        gap: 80,
+        padding: '0 110px',
+        background: brand.ink,
+        color: brand.porcelain,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-        <div
-          style={{
-            width: 56,
-            height: 56,
-            borderRadius: 999,
-            background: '#22d3ee',
-            boxShadow: '0 0 0 14px rgba(34,211,238,0.18)',
-          }}
-        />
-        <div style={{ fontSize: 96, fontWeight: 700, letterSpacing: -2 }}>
+      <div style={{ position: 'relative', width: ORB, height: ORB, display: 'flex' }}>
+        {orbCells.map(cell => (
+          <div
+            key={`${cell.row}-${cell.col}`}
+            style={{
+              position: 'absolute',
+              left: cell.x * k,
+              top: cell.y * k,
+              width: ORB_CELL * k,
+              height: ORB_CELL * k,
+              borderRadius: ORB_RADIUS * k,
+              background: cell.accent ? brand.ember : brand.porcelain,
+            }}
+          />
+        ))}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column' }}>
+        <div style={{ fontSize: 104, fontWeight: 700, letterSpacing: -3 }}>
           {config.name}
         </div>
-      </div>
-      <div style={{ marginTop: 32, fontSize: 40, color: 'rgba(255,255,255,0.7)' }}>
-        {config.disciplines.join(' · ')}
+        <div style={{ marginTop: 16, fontSize: 44, color: brand.stone }}>
+          Made to stand out.
+        </div>
       </div>
     </div>,
     size
