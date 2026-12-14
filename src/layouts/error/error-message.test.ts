@@ -5,7 +5,7 @@ describe('getErrorMessage', () => {
   test('404', () => {
     expect(getErrorMessage({ status: 404 }, false)).toMatchObject({
       status: 404,
-      summary: 'Error: redacted',
+      summary: 'This page is not here',
     });
   });
 
@@ -21,7 +21,7 @@ describe('getErrorMessage', () => {
   test('other statuses use statusText or a generic message', () => {
     expect(getErrorMessage({ status: 503, statusText: 'Down' }, false)).toEqual({
       status: 503,
-      summary: 'Error: anomaly',
+      summary: 'Something went wrong',
       message: 'Down',
     });
     expect(getErrorMessage({ status: 500 }, false).message).toBe('Something went wrong.');
@@ -37,7 +37,7 @@ describe('getErrorMessage', () => {
     'unknown value %p is generic',
     value => {
       expect(getErrorMessage(value, false)).toEqual({
-        summary: 'Error: anomaly',
+        summary: 'Something went wrong',
         message: 'Something went wrong on our side. Please try again in a moment.',
       });
     }

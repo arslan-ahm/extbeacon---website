@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ErrorPage } from '~/layouts/error';
 
 export const metadata: Metadata = {
-  title: { absolute: '404 | Redacted' },
+  title: 'Page not found',
   robots: { index: false },
 };
 

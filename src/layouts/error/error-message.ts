@@ -31,27 +31,27 @@ export function getErrorMessage(
       case 404:
         return {
           status: 404,
-          summary: 'Error: redacted',
+          summary: 'This page is not here',
           message:
-            'This page could not be found. It either doesn’t exist or was moved. Try heading back to the homepage.',
+            'The link may be old or mistyped. The pixels are still here, though: push them around, then head home.',
         };
       case 405:
         return {
           status: 405,
-          summary: 'Error: method denied',
+          summary: 'That request is not allowed',
           message: typeof error.data === 'string' ? error.data : 'Method not allowed.',
         };
       default:
         return {
           status: error.status,
-          summary: 'Error: anomaly',
+          summary: 'Something went wrong',
           message: error.statusText || 'Something went wrong.',
         };
     }
   }
 
   return {
-    summary: 'Error: anomaly',
+    summary: 'Something went wrong',
     message:
       isDev && error instanceof Error
         ? error.message

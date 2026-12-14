@@ -16,15 +16,15 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
           minHeight: '100vh',
           display: 'grid',
           placeItems: 'center',
-          background: '#111',
-          color: '#fff',
+          background: '#111113',
+          color: '#F4F4F1',
           fontFamily: 'system-ui, sans-serif',
         }}
       >
         <main style={{ textAlign: 'center', padding: 24 }}>
           <h1>Something went wrong</h1>
           <p>Please refresh the page or try again in a moment.</p>
-          <a href="/" style={{ color: '#22d3ee' }}>
+          <a href="/" style={{ color: '#FF5A1F' }}>
             Back to homepage
           </a>
         </main>

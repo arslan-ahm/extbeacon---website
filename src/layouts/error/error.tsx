@@ -1,93 +1,35 @@
 'use client';
 
 import { Button } from '~/components/button';
-import { DecoderText } from '~/components/decoder-text';
-import { Heading } from '~/components/heading';
-import { Text } from '~/components/text';
-import { Transition } from '~/components/transition';
-import styles from './error.module.css';
-import flatlineSkull from './error-flatline.svg';
+import sections from '~/features/sections/chapters.module.css';
+import { PageHero } from '~/features/sections/page-hero';
+import { WorldDriver } from '~/three/world/world-driver';
 import { getErrorMessage } from './error-message';
 
-export function ErrorPage({ error }: { error: unknown }) {
-  const { status, summary, message } = getErrorMessage(error);
-  const flatlined = !status;
+/** How far the pixels gather on an error page: the orb stays broken, and the pointer still pushes it */
+const BROKEN_ORB = 0.7;
+
+/**
+ * The 404 and error page: a broken Pixel Orb, one line of copy and a way home.
+ * Without WebGL (or with reduced motion) the hero shows the static logo mark.
+ * Pass `retry` from an error boundary to offer "Try again" as the main action.
+ */
+export function ErrorPage({ error, retry }: { error: unknown; retry?: () => void }) {
+  const { summary, message } = getErrorMessage(error);
 
   return (
-    <section className={styles.page}>
-      {flatlined && (
-        <style>{`
-          [data-theme='dark'] {
-            --primary: oklch(69.27% 0.242 25.41);
-            --accent: oklch(69.27% 0.242 25.41);
-          }
-          [data-theme='light'] {
-            --primary: oklch(56.29% 0.182 26.5);
-            --accent: oklch(56.29% 0.182 26.5);
-          }
-        `}</style>
-      )}
-      <Transition in>
-        {({ visible }) => (
-          <>
-            <div className={styles.details}>
-              <div className={styles.text}>
-                {!flatlined && (
-                  <Heading
-                    className={styles.title}
-                    data-visible={visible}
-                    level={0}
-                    weight="bold"
-                  >
-                    {status}
-                  </Heading>
-                )}
-                {flatlined && (
-                  <Heading
-                    className={styles.titleFlatline}
-                    data-visible={visible}
-                    level={2}
-                    as="h1"
-                  >
-                    <svg aria-hidden width="60" height="80" viewBox="0 0 60 80">
-                      <use href={`${flatlineSkull.src}#skull`} />
-                    </svg>
-                    <DecoderText text="Flatlined" start={visible} delay={300} />
-                  </Heading>
-                )}
-                {!flatlined && (
-                  <Heading
-                    aria-hidden
-                    className={styles.subheading}
-                    data-visible={visible}
-                    as="h2"
-                    level={4}
-                  >
-                    <DecoderText text={summary} start={visible} delay={300} />
-                  </Heading>
-                )}
-                <Text className={styles.description} data-visible={visible} as="p">
-                  {message}
-                </Text>
-                <Button
-                  secondary
-                  iconHoverShift
-                  className={styles.button}
-                  data-visible={visible}
-                  href="/"
-                  icon="chevron-right"
-                >
-                  Back to homepage
-                </Button>
-              </div>
-            </div>
-
-            <div className={styles.videoContainer} data-visible={visible}>
-              <div aria-hidden className={styles.visual} data-visible={visible} />
-            </div>
-          </>
+    <div id="error-page" className={sections.page}>
+      <WorldDriver rootId="error-page" introCap={BROKEN_ORB} />
+      <PageHero title={summary} subtitle={message}>
+        {retry && (
+          <Button onClick={retry} iconEnd="arrow-clockwise">
+            Try again
+          </Button>
         )}
-      </Transition>
-    </section>
+        <Button href="/" secondary={!!retry} iconEnd="arrow-right">
+          Back to home
+        </Button>
+      </PageHero>
+    </div>
   );
 }
