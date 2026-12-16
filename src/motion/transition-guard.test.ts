@@ -14,7 +14,7 @@ const here = { origin: 'https://extbeacon.com', pathname: '/', search: '' };
 describe('shouldTransition', () => {
   test('a plain click to another internal page transitions', () => {
     expect(shouldTransition(click, '/contact', here)).toBe(true);
-    expect(shouldTransition(click, 'https://extbeacon.com/studio', here)).toBe(true);
+    expect(shouldTransition(click, 'https://extbeacon.com/about', here)).toBe(true);
     expect(shouldTransition(click, '/articles?tag=web', here)).toBe(true);
   });
 

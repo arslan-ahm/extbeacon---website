@@ -41,16 +41,16 @@ const copy = {
 };
 
 export const metadata = pageMetadata({
-  title: 'Studio',
+  title: 'Design and development team',
   description:
-    'ExtBeacon is a digital product studio that designs and builds websites, apps and software in one team.',
-  path: '/studio',
+    'Meet the ExtBeacon studio: one team that designs and builds websites, apps and software together, from the first idea to a live launch.',
+  path: '/about',
 });
 
-export default function StudioPage() {
+export default function AboutPage() {
   return (
-    <div id="studio-page" className={styles.page}>
-      <WorldDriver rootId="studio-page" />
+    <div id="about-page" className={styles.page}>
+      <WorldDriver rootId="about-page" />
       <PageHero title={copy.title} subtitle={copy.subtitle} />
       <Chapter id="manifesto" stage="tablet" side={-1} tall label={copy.manifesto}>
         <KineticLine

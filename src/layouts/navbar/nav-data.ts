@@ -19,8 +19,9 @@ export function getNavLinks({ hasWork, hasArticles }: NavOptions): NavLink[] {
   return [
     ...(hasWork ? [{ label: 'Work', href: '/work' }] : []),
     { label: 'Services', href: '/services' },
-    { label: 'Studio', href: '/studio' },
-    ...(hasArticles ? [{ label: 'Articles', href: '/articles' }] : []),
+    { label: 'Research', href: '/research' },
+    { label: 'About', href: '/about' },
+    ...(hasArticles ? [{ label: 'Blog', href: '/articles' }] : []),
   ];
 }
 
