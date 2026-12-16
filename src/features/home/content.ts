@@ -8,7 +8,7 @@ import type { StageName } from '~/three/voxels/targets';
 export const homeMeta = {
   title: 'Digital product studio',
   description:
-    'ExtBeacon designs and builds websites, apps and software that people remember and businesses grow on.',
+    'ExtBeacon is a digital product studio that designs and builds websites, web apps, mobile apps and software for businesses that want to stand out.',
 };
 
 export const cta = { label: 'Start a project', href: '/contact' };

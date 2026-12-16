@@ -1,5 +1,14 @@
 import createMDX from '@next/mdx';
 import type { NextConfig } from 'next';
+import { FALLBACK_SITE_URL, resolveSiteUrl } from './src/lib/site-url';
+
+// One resolved address, inlined into the server and client bundles alike
+const siteUrl = resolveSiteUrl(process.env);
+if (process.env.NODE_ENV === 'production' && siteUrl === FALLBACK_SITE_URL) {
+  console.warn(
+    `[seo] Using ${FALLBACK_SITE_URL} as the site URL. Set NEXT_PUBLIC_SITE_URL to the address this site is served from.`
+  );
+}
 
 const isDev = process.env.NODE_ENV !== 'production';
 
@@ -37,7 +46,7 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=(), browsing-topics=()',
+    value: 'camera=(), microphone=(), geolocation=()',
   },
 ];
 
@@ -46,9 +55,14 @@ const shortCache = [
 ];
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_SITE_URL: siteUrl },
   pageExtensions: ['ts', 'tsx', 'md', 'mdx'],
   reactCompiler: false,
   poweredByHeader: false,
+  // The Studio page is now About; keep old links working
+  async redirects() {
+    return [{ source: '/studio', destination: '/about', permanent: true }];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

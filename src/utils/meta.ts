@@ -9,6 +9,8 @@ interface PageMetadataOptions {
   /** Use the title as-is instead of prefixing the company name. */
   absoluteTitle?: boolean;
   ogImage?: string;
+  /** Set for articles: makes the page an Open Graph `article` with its publish date */
+  publishedTime?: string;
 }
 
 /** Consistent per-page SEO metadata: title, description, canonical URL, Open Graph and Twitter. */
@@ -18,6 +20,7 @@ export function pageMetadata({
   path,
   absoluteTitle,
   ogImage,
+  publishedTime,
 }: PageMetadataOptions): Metadata {
   const fullTitle =
     absoluteTitle || !title ? (title ?? config.name) : `${config.name} | ${title}`;
@@ -32,7 +35,8 @@ export function pageMetadata({
       description,
       url: path,
       siteName: config.name,
-      type: 'website',
+      locale: 'en_US',
+      ...(publishedTime ? { type: 'article', publishedTime } : { type: 'website' }),
       ...(images ? { images } : {}),
     },
     twitter: {

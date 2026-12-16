@@ -5,6 +5,7 @@ import '~/styles/global.css';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { type ReactNode, ViewTransition } from 'react';
+import { JsonLd } from '~/components/json-ld';
 import { Progress } from '~/components/progress';
 import { SmoothScroll } from '~/components/smooth-scroll/smooth-scroll';
 import {
@@ -21,6 +22,7 @@ import { MainContent } from '~/layouts/main-content';
 import { Navbar } from '~/layouts/navbar';
 import styles from '~/layouts/root.module.css';
 import { getPostCount } from '~/lib/posts.server';
+import { organizationJsonLd, websiteJsonLd } from '~/lib/schema';
 import { PageTransition } from '~/motion/page-transition';
 import { QualityProvider } from '~/three/quality-context';
 import { ThreeLayer } from '~/three/three-layer';
@@ -53,6 +55,10 @@ export const metadata: Metadata = {
   openGraph: { siteName: config.name, type: 'website', locale: 'en_US' },
   twitter: { card: 'summary_large_image' },
   formatDetection: { email: false, telephone: false, address: false },
+  // Set GOOGLE_SITE_VERIFICATION to the token from Search Console; left out when unset
+  ...(process.env.GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+    : {}),
 };
 
 export const viewport: Viewport = {
@@ -79,6 +85,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <style dangerouslySetInnerHTML={{ __html: themeStyles }} />
       </head>
       <body>
+        {/* Site-wide entity data: the company and its website, for search engines and AI */}
+        <JsonLd data={organizationJsonLd()} />
+        <JsonLd data={websiteJsonLd()} />
         <RootThemeProvider>
           <Progress />
           <VisuallyHidden showOnFocus as="a" className={styles.skip} href="#main-content">
