@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { JsonLd } from '~/components/json-ld';
 import { Post, postMarkdown } from '~/layouts/post';
 import { getPost, getPostContent, getPostSlugs } from '~/lib/posts.server';
+import { blogPostingJsonLd } from '~/lib/schema';
 import { pageMetadata } from '~/utils/meta';
 
 interface ArticlePageProps {
@@ -25,6 +27,7 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
     description: post.frontmatter.abstract,
     path: `/articles/${slug}`,
     absoluteTitle: true,
+    publishedTime: post.frontmatter.date,
     // Use the article banner when it has one; otherwise the site-wide OG image applies
     ...(post.frontmatter.banner ? { ogImage: post.frontmatter.banner } : {}),
   });
@@ -36,8 +39,19 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   if (!post || !Content) notFound();
 
   return (
-    <Post {...post.frontmatter} timecode={post.timecode}>
-      <Content components={postMarkdown} />
-    </Post>
+    <>
+      <JsonLd
+        data={blogPostingJsonLd({
+          slug,
+          title: post.frontmatter.title,
+          abstract: post.frontmatter.abstract,
+          date: post.frontmatter.date,
+          banner: post.frontmatter.banner,
+        })}
+      />
+      <Post {...post.frontmatter} timecode={post.timecode}>
+        <Content components={postMarkdown} />
+      </Post>
+    </>
   );
 }

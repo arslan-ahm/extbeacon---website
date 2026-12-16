@@ -1,0 +1,58 @@
+@layer components {
+  /* Solid, so the links stay readable where the 3D scene sits behind the page */
+  .nav {
+    position: relative;
+    z-index: var(--zIndex2);
+    padding: var(--spaceL) var(--spaceOuter);
+    background: var(--background);
+  }
+
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spaceS);
+
+    /* Phones: one row that scrolls sideways, so the index never grows tall */
+    @media (--mediaMobile) {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      margin-inline: calc(var(--spaceOuter) * -1);
+      padding-inline: var(--spaceOuter);
+    }
+  }
+
+  .list > li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .link {
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--spaceM);
+    border: 1px solid var(--border);
+    border-radius: var(--radiusPill);
+    color: var(--textTitle);
+    font-size: var(--fontSizeBodyS);
+    text-decoration: none;
+    transition: border-color var(--durationXS) var(--bezierOut),
+      color var(--durationXS) var(--bezierOut);
+
+    &:hover {
+      border-color: var(--ember);
+      color: var(--ember);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+  }
+}

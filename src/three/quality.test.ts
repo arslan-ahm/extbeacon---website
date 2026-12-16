@@ -25,7 +25,6 @@ describe('pickQualityTier', () => {
     ['no WebGL2', { webgl2: false }],
     ['reduced motion', { reducedMotion: true }],
     ['data saver', { saveData: true }],
-    ['4 cores and 4 GB', { cores: 4, memoryGb: 4 }],
   ] as const)('%s gets the static tier', (_name, change) => {
     expect(pickQualityTier({ ...desktop, ...change })).toBe('static');
   });
@@ -33,9 +32,16 @@ describe('pickQualityTier', () => {
   test.each([
     ['a touch device', { coarsePointer: true }],
     ['4 cores', { cores: 4 }],
+    ['4 cores and 4 GB', { cores: 4, memoryGb: 4 }],
     ['4 GB of memory', { memoryGb: 4 }],
   ] as const)('%s gets the low tier', (_name, change) => {
     expect(pickQualityTier({ ...desktop, ...change })).toBe('low');
+  });
+
+  test('weak hardware keeps the live 3D, never the still images', () => {
+    expect(
+      pickQualityTier({ ...desktop, cores: 2, memoryGb: 2, coarsePointer: true })
+    ).toBe('low');
   });
 
   test('5 cores and 8 GB is not treated as low end', () => {
@@ -50,9 +56,16 @@ describe('pickQualityTier', () => {
 });
 
 describe('degradeTier', () => {
-  test('steps down and stops at static', () => {
+  test('steps high down to low', () => {
     expect(degradeTier('high')).toBe('low');
-    expect(degradeTier('low')).toBe('static');
+  });
+
+  test('never drops to static mid-visit, so the 3D cannot disappear', () => {
+    expect(degradeTier('low')).toBe('low');
+    expect(degradeTier('low')).not.toBe('static');
+  });
+
+  test('leaves static alone', () => {
     expect(degradeTier('static')).toBe('static');
   });
 });

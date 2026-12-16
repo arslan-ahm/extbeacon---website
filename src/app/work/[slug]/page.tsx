@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Button } from '~/components/button';
 import { Footer } from '~/components/footer';
+import { JsonLd } from '~/components/json-ld';
 import { config } from '~/config';
 import { projects } from '~/content/work';
 import { Chapter, ClosingChapter, type Side } from '~/features/sections/chapters';
@@ -55,13 +56,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <div id="project-page" className={styles.page}>
-      <script
-        type="application/ld+json"
-        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD built from validated project data
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c'),
-        }}
-      />
+      <JsonLd data={jsonLd} />
       <WorldDriver rootId="project-page" />
 
       {screens.map(({ device, screen }, i) => {

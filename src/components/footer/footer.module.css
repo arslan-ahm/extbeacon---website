@@ -43,6 +43,32 @@
     font-size: var(--fontSizeBodyS);
   }
 
+  .navList {
+    list-style: none;
+    margin: var(--spaceS) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spaceXS) var(--spaceM);
+  }
+
+  .navLink {
+    color: var(--textLight);
+    font-size: var(--fontSizeBodyS);
+    text-decoration: none;
+    border-radius: var(--radiusInput);
+    transition: color var(--durationXS) var(--bezierOut);
+
+    &:hover {
+      color: var(--textTitle);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+  }
+
   .links {
     display: grid;
     gap: var(--spaceM);
