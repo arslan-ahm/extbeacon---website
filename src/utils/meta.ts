@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 import { config } from '~/config';
 
+/** The generated 1200x630 card at src/app/opengraph-image.tsx. */
+export const DEFAULT_SHARE_IMAGE = '/opengraph-image';
+const SHARE_IMAGE_ALT = `${config.name}: Made to stand out.`;
+
 interface PageMetadataOptions {
   title?: string;
   description: string;
@@ -24,7 +28,11 @@ export function pageMetadata({
 }: PageMetadataOptions): Metadata {
   const fullTitle =
     absoluteTitle || !title ? (title ?? config.name) : `${config.name} | ${title}`;
-  const images = ogImage ? [{ url: ogImage }] : undefined;
+  // Every page names its share image. Pages that set their own `openGraph` replace the
+  // image from src/app/opengraph-image.tsx, so without this no preview image is emitted.
+  const images = ogImage
+    ? [{ url: ogImage }]
+    : [{ url: DEFAULT_SHARE_IMAGE, width: 1200, height: 630, alt: SHARE_IMAGE_ALT }];
 
   return {
     title: { absolute: fullTitle },
@@ -37,14 +45,14 @@ export function pageMetadata({
       siteName: config.name,
       locale: 'en_US',
       ...(publishedTime ? { type: 'article', publishedTime } : { type: 'website' }),
-      ...(images ? { images } : {}),
+      images,
     },
     twitter: {
       card: 'summary_large_image',
       title: fullTitle,
       description,
       ...(config.twitterHandle ? { site: config.twitterHandle } : {}),
-      ...(images ? { images } : {}),
+      images,
     },
   };
 }

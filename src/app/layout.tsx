@@ -41,8 +41,13 @@ export const metadata: Metadata = {
   applicationName: config.name,
   authors: [{ name: config.name, url: config.url }],
   creator: config.name,
-  openGraph: { siteName: config.name, type: 'website', locale: 'en_US' },
-  twitter: { card: 'summary_large_image' },
+  openGraph: {
+    siteName: config.name,
+    type: 'website',
+    locale: 'en_US',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630 }],
+  },
+  twitter: { card: 'summary_large_image', images: ['/opengraph-image'] },
   formatDetection: { email: false, telephone: false, address: false },
   // Set GOOGLE_SITE_VERIFICATION to the token from Search Console; left out when unset
   ...(process.env.GOOGLE_SITE_VERIFICATION
