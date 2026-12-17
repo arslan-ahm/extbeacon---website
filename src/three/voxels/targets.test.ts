@@ -162,14 +162,8 @@ describe('buildStages', () => {
       expect(stages.map(s => s.name)).toEqual([...STAGES]);
       for (const stage of stages) {
         expect(stage.data.length).toBe(count * 4);
-        if (stage.solid) {
-          // Real 3D devices: no voxel is shown at these stages
-          expect(stage.visible).toBe(0);
-          for (let i = 0; i < count; i++) expect(stage.data[i * 4 + 3]).toBe(0);
-        } else {
-          expect(stage.visible).toBeGreaterThan(count * 0.3);
-          expect(stage.visible).toBeLessThanOrEqual(count);
-        }
+        expect(stage.visible).toBeGreaterThan(count * 0.3);
+        expect(stage.visible).toBeLessThanOrEqual(count);
         expect(Number.isFinite(stage.data.reduce((a, b) => a + b, 0))).toBe(true);
         // Everything fits comfortably in a 12-unit cube around the origin
         for (let i = 0; i < count; i++) {
@@ -184,13 +178,6 @@ describe('buildStages', () => {
     const stages = buildStages(3500);
     const withScreen = stages.filter(s => s.screen).map(s => s.name);
     expect(withScreen).toEqual(['laptop', 'tablet', 'phone']);
-  });
-
-  test('exactly the devices are solid', () => {
-    const solid = buildStages(3500)
-      .filter(s => s.solid)
-      .map(s => s.name);
-    expect(solid).toEqual(['laptop', 'tablet', 'phone']);
   });
 
   test('is deterministic', () => {

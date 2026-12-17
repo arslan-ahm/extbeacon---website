@@ -114,7 +114,6 @@ export function VoxelField({ stages }: { stages: Stage[] }) {
     const w = worldState;
     const damp = (rate: number) => 1 - Math.exp(-delta * rate);
 
-    if (mesh.current) mesh.current.visible = w.particles;
     u.uTime.value = state.clock.elapsedTime;
     u.uFrom.value = w.from;
     u.uTo.value = w.to;

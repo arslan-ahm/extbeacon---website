@@ -60,48 +60,6 @@ const screen = (kind: DeviceKind) =>
       path: ['image'],
     });
 
-/** A link that opens a web page: http or https only, never javascript: or data: */
-const webUrl = z
-  .url()
-  .refine(value => /^https?:\/\//i.test(value), 'Use an http or https address');
-
-/**
- * The small interactive simulator shown on the project's devices: a list of items the
- * visitor can open and complete. It is sample behaviour, not the real tool.
- */
-export const demoSchema = z
-  .object({
-    app: z.string().trim().min(1),
-    /** Accent colour of the simulated app, #RRGGBB */
-    accent: z.string().regex(/^#[0-9a-fA-F]{6}$/),
-    dark: z.boolean().default(false),
-    /** Plural noun for what the list holds, e.g. "jobs" */
-    unit: z.string().trim().min(1),
-    headline: z.string().trim().min(1),
-    items: z
-      .array(
-        z.object({
-          title: z.string().trim().min(1),
-          subtitle: z.string().trim().min(1),
-          time: z.string().trim().min(1),
-          status: z.string().trim().min(1),
-        })
-      )
-      .min(3)
-      .max(6),
-    action: z.string().trim().min(1),
-    doneLabel: z.string().trim().min(1),
-    tabs: z.array(z.string().trim().min(1)).min(3).max(4),
-    /** Copy for the two "inside the tool" chapters */
-    story: z.object({
-      desktop: z.object({ title: z.string().min(1), text: z.string().min(1) }),
-      mobile: z.object({ title: z.string().min(1), text: z.string().min(1) }),
-    }),
-  })
-  .strict();
-
-export type Demo = z.output<typeof demoSchema>;
-
 const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
 export const projectSchema = z
@@ -118,16 +76,6 @@ export const projectSchema = z
     services: z.array(z.string().trim().min(1)).min(1),
     platforms: z.array(z.enum(['Web', 'iOS', 'Android', 'Desktop', 'Cloud'])).min(1),
     url: z.url().optional(),
-    /** Where to get the tool; any subset */
-    links: z
-      .object({
-        web: webUrl.optional(),
-        ios: webUrl.optional(),
-        android: webUrl.optional(),
-      })
-      .strict()
-      .optional(),
-    demo: demoSchema.optional(),
     featured: z.boolean().default(false),
     order: z.number().int(),
     devices: z

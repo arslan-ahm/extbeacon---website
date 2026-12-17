@@ -23,8 +23,6 @@ interface QualityValue {
   /** True once the canvas has drawn its first frame; fallbacks stay until then */
   ready: boolean;
   setReady: (ready: boolean) => void;
-  /** Stop using WebGL for this visit and show the still images (the last resort) */
-  giveUp: () => void;
   /** True once the device has been measured and `tier` is final for this visit */
   measured: boolean;
 }
@@ -34,7 +32,6 @@ const QualityContext = createContext<QualityValue>({
   degrade: () => {},
   ready: false,
   setReady: () => {},
-  giveUp: () => {},
   measured: false,
 });
 
@@ -72,17 +69,9 @@ export function QualityProvider({ children }: { children: ReactNode }) {
   const degrade = useCallback(() => {
     if (!pinned) setTier(current => degradeTier(current));
   }, [pinned]);
-  const giveUp = useCallback(() => setTier('static'), []);
   const value = useMemo(
-    () => ({
-      tier,
-      degrade,
-      ready: ready && tier !== 'static',
-      setReady,
-      giveUp,
-      measured,
-    }),
-    [tier, degrade, giveUp, ready, measured]
+    () => ({ tier, degrade, ready: ready && tier !== 'static', setReady, measured }),
+    [tier, degrade, ready, measured]
   );
 
   return <QualityContext value={value}>{children}</QualityContext>;

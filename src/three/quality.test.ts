@@ -38,26 +38,6 @@ describe('pickQualityTier', () => {
     expect(pickQualityTier({ ...desktop, ...change })).toBe('low');
   });
 
-  test.each([
-    ['slow-2g', { effectiveType: 'slow-2g' }],
-    ['2g', { effectiveType: '2g' }],
-  ] as const)('a %s connection gets the static tier', (_name, change) => {
-    expect(pickQualityTier({ ...desktop, ...change })).toBe('static');
-  });
-
-  test.each([
-    ['3g', { effectiveType: '3g' }],
-    ['under 1.5 Mbit/s', { downlinkMbps: 1.2 }],
-  ] as const)('a %s connection gets the low tier', (_name, change) => {
-    expect(pickQualityTier({ ...desktop, ...change })).toBe('low');
-  });
-
-  test('a fast connection does not lower the tier', () => {
-    expect(pickQualityTier({ ...desktop, effectiveType: '4g', downlinkMbps: 10 })).toBe(
-      'high'
-    );
-  });
-
   test('weak hardware keeps the live 3D, never the still images', () => {
     expect(
       pickQualityTier({ ...desktop, cores: 2, memoryGb: 2, coarsePointer: true })

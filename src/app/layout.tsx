@@ -4,8 +4,10 @@ import '~/styles/reset.css';
 import '~/styles/global.css';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
-import type { ReactNode } from 'react';
+import { type ReactNode, ViewTransition } from 'react';
 import { JsonLd } from '~/components/json-ld';
+import { Progress } from '~/components/progress';
+import { SmoothScroll } from '~/components/smooth-scroll/smooth-scroll';
 import {
   DEFAULT_THEME,
   RootThemeProvider,
@@ -13,8 +15,17 @@ import {
 } from '~/components/theme-provider';
 import { themeScript } from '~/components/theme-provider/theme-script';
 import { themeStyles } from '~/components/theme-provider/theme-styles';
+import { VisuallyHidden } from '~/components/visually-hidden';
 import { config } from '~/config';
+import { projects } from '~/content/work';
+import { MainContent } from '~/layouts/main-content';
+import { Navbar } from '~/layouts/navbar';
+import styles from '~/layouts/root.module.css';
+import { getPostCount } from '~/lib/posts.server';
 import { organizationJsonLd, websiteJsonLd } from '~/lib/schema';
+import { PageTransition } from '~/motion/page-transition';
+import { QualityProvider } from '~/three/quality-context';
+import { ThreeLayer } from '~/three/three-layer';
 
 // Urbanist variable (SIL OFL 1.1, see src/assets/fonts/Urbanist-OFL.txt)
 const urbanist = localFont({
@@ -55,11 +66,10 @@ export const viewport: Viewport = {
   colorScheme: 'dark light',
 };
 
-/**
- * Shell shared by the public site and the /supervise admin. The public chrome (navbar,
- * 3D scene, page transitions) lives in app/(site)/layout.tsx, so the admin stays clean.
- */
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const hasArticles = (await getPostCount()) > 0;
+  const hasWork = projects.length > 0;
+
   return (
     <html
       lang="en"
@@ -78,7 +88,21 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {/* Site-wide entity data: the company and its website, for search engines and AI */}
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={websiteJsonLd()} />
-        <RootThemeProvider>{children}</RootThemeProvider>
+        <RootThemeProvider>
+          <Progress />
+          <VisuallyHidden showOnFocus as="a" className={styles.skip} href="#main-content">
+            Skip to main content
+          </VisuallyHidden>
+          <QualityProvider>
+            <SmoothScroll />
+            <Navbar hasArticles={hasArticles} hasWork={hasWork} />
+            <ViewTransition>
+              <MainContent className={styles.container}>{children}</MainContent>
+            </ViewTransition>
+            <ThreeLayer />
+            <PageTransition />
+          </QualityProvider>
+        </RootThemeProvider>
       </body>
     </html>
   );

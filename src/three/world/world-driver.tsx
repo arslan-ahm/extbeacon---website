@@ -11,7 +11,7 @@ import {
   type StageChange,
   withStageChange,
 } from './chapters';
-import { isWorldMode, sharpStore, worldState, worldStore } from './world-state';
+import { worldState, worldStore } from './world-state';
 
 const isStage = (name?: string): name is StageName =>
   !!name && (STAGES as readonly string[]).includes(name);
@@ -32,13 +32,10 @@ const stageOf = (el: HTMLElement) => {
 export function WorldDriver({
   rootId,
   introCap = 1,
-  particles = true,
 }: {
   rootId: string;
   /** Below 1, the pixels only part-gather: used for the 404 page's broken orb */
   introCap?: number;
-  /** False on pages whose devices are the whole show: no voxel particles at all */
-  particles?: boolean;
 }) {
   const { tier } = useQuality();
   const live = tier !== 'static';
@@ -50,8 +47,6 @@ export function WorldDriver({
     const html = document.documentElement;
     html.dataset.world = '';
     worldState.introCap = introCap;
-    worldState.particles = particles;
-    sharpStore.set(!particles);
     worldStore.set(true);
 
     let elements: HTMLElement[] = [];
@@ -94,10 +89,6 @@ export function WorldDriver({
       worldState.velocity = lenis ? lenis.velocity : y - lastY;
       lastY = y;
       worldState.screen = elements[worldState.index]?.dataset.screen ?? null;
-      const modeOf = (el?: HTMLElement) =>
-        isWorldMode(el?.dataset.mode) ? el.dataset.mode : 'capture';
-      worldState.mode = modeOf(elements[worldState.index]);
-      worldState.prevMode = modeOf(elements[Math.max(0, worldState.index - 1)]);
     };
     gsap.ticker.add(tick);
     tick(gsap.ticker.time);
@@ -111,15 +102,10 @@ export function WorldDriver({
       // The pixels gather again the next time a world page opens
       worldState.intro = 0;
       worldState.introCap = 1;
-      worldState.particles = true;
-      sharpStore.set(false);
-      worldState.mode = 'capture';
-      worldState.prevMode = 'capture';
-      worldState.demo = null;
       worldState.ready = false;
       worldState.velocity = 0;
     };
-  }, [rootId, live, introCap, particles]);
+  }, [rootId, live, introCap]);
 
   return null;
 }
