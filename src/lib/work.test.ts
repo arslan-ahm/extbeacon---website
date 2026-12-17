@@ -190,3 +190,17 @@ describe('nextProject', () => {
     expect(nextProject([], 'a')).toBeUndefined();
   });
 });
+
+describe('tool links', () => {
+  test('accepts web addresses and refuses other schemes', () => {
+    expect(() =>
+      parseProjects([valid({ links: { web: 'https://tool.example.com/app' } })])
+    ).not.toThrow();
+    expect(() =>
+      parseProjects([valid({ links: { web: 'javascript:alert(1)' } })])
+    ).toThrow();
+    expect(() =>
+      parseProjects([valid({ links: { ios: 'data:text/html,hi' } })])
+    ).toThrow();
+  });
+});

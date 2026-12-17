@@ -129,6 +129,16 @@
     }
   }
 
+  /* The last chapter of a project puts its banner low, under the devices */
+  .sticky[data-bottom] {
+    align-items: end;
+    padding-bottom: var(--spaceXL);
+
+    @media (max-aspect-ratio: 9/10) {
+      padding: 0 var(--spaceOuter) var(--spaceL);
+    }
+  }
+
   .panel {
     width: var(--panelWidth);
     display: grid;

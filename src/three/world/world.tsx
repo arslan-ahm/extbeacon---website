@@ -20,11 +20,11 @@ import {
 } from 'three';
 import { brand } from '~/components/theme-provider/theme';
 import { useQuality } from '../quality-context';
-import { DeviceScreen } from '../voxels/device-screen';
 import { useStages } from '../voxels/use-stages';
 import { VoxelField } from '../voxels/voxel-field';
 import { blendPose, distanceScale, poseFor } from './camera-poses';
 import { easeInOutCubic } from './chapters';
+import { RealDevices } from './real-devices';
 import { worldState } from './world-state';
 
 const FOV = 32;
@@ -97,8 +97,8 @@ export function World() {
     const { width, height } = state.size;
     const aspect = width / Math.max(1, height);
     const pose = blendPose(
-      poseFor(w.from, w.local),
-      poseFor(w.to, w.local),
+      poseFor(w.from, w.local, w.prevMode, w.tryDevice),
+      poseFor(w.to, w.local, w.mode, w.tryDevice),
       easeInOutCubic(w.t)
     );
     const scale = distanceScale(aspect);
@@ -158,7 +158,7 @@ export function World() {
         <Lightformer
           form="ring"
           color={brand.ember}
-          intensity={2}
+          intensity={0.15}
           position={[-4, 2, -6]}
           scale={4}
         />
@@ -167,12 +167,12 @@ export function World() {
       <directionalLight position={[4, 7, 6]} intensity={1.4} />
       <pointLight
         position={[-3.5, 1.5, -2]}
-        intensity={8}
+        intensity={0.45}
         distance={12}
         color={brand.ember}
       />
       {stages && <VoxelField stages={stages} />}
-      {stages && <DeviceScreen stages={stages} />}
+      <RealDevices />
       {tier === 'high' && <Effects />}
     </>
   );

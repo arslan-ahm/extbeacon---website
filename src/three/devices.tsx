@@ -10,6 +10,7 @@ import {
   type Texture,
   Vector3,
 } from 'three';
+import { brand } from '~/components/theme-provider/theme';
 import { coverUv, roundedPlane, roundedSlab } from './geometry';
 
 /*
@@ -17,22 +18,30 @@ import { coverUv, roundedPlane, roundedSlab } from './geometry';
  * and proportions of a generic laptop, tablet and phone. 1 unit ≈ 10 cm.
  */
 
-const ALUMINIUM = { color: '#C9CBD0', metalness: 0.9, roughness: 0.3 } as const;
+/** Obsidian: near-black glossy shells with an Ember accent. */
+const OBSIDIAN = { color: '#17171A', metalness: 0.95, roughness: 0.22 } as const;
 
 function BodyMaterial() {
   return (
     <meshPhysicalMaterial
-      {...ALUMINIUM}
-      clearcoat={0.35}
-      clearcoatRoughness={0.45}
+      {...OBSIDIAN}
+      clearcoat={0.8}
+      clearcoatRoughness={0.2}
       envMapIntensity={1.1}
     />
   );
 }
 
+/** Pointer handlers for a device whose screen can be used. UV is 0..1 from bottom-left. */
+export interface ScreenHandlers {
+  onUse?: (u: number, v: number) => void;
+  onHover?: (u: number, v: number) => boolean;
+  onLeave?: () => void;
+}
+
 function BezelMaterial() {
   return (
-    <meshPhysicalMaterial color="#060607" roughness={0.12} metalness={0} clearcoat={1} />
+    <meshPhysicalMaterial color="#000000" roughness={0.08} metalness={0} clearcoat={1} />
   );
 }
 
@@ -47,7 +56,7 @@ function GlassMaterial() {
       transparent
       depthWrite={false}
       blending={AdditiveBlending}
-      envMapIntensity={0.55}
+      envMapIntensity={0.3}
     />
   );
 }
@@ -58,10 +67,11 @@ interface ScreenProps {
   radius: number;
   texture: Texture | null;
   z: number;
+  handlers?: ScreenHandlers;
 }
 
 /** The lit screen. Unlit and not tone-mapped, so captures show their true colours. */
-function Screen({ width, height, radius, texture, z }: ScreenProps) {
+function Screen({ width, height, radius, texture, z, handlers }: ScreenProps) {
   const geometry = useMemo(
     () => roundedPlane(width, height, radius),
     [width, height, radius]
@@ -86,14 +96,44 @@ function Screen({ width, height, radius, texture, z }: ScreenProps) {
 
   return (
     <group position-z={z}>
-      <mesh geometry={geometry}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a three.js mesh, not a DOM element; the DOM side offers the same controls */}
+      <mesh
+        geometry={geometry}
+        onClick={
+          handlers?.onUse
+            ? e => {
+                if (!e.uv) return;
+                e.stopPropagation();
+                handlers.onUse?.(e.uv.x, e.uv.y);
+              }
+            : undefined
+        }
+        onPointerMove={
+          handlers?.onHover
+            ? e => {
+                if (!e.uv) return;
+                document.body.style.cursor = handlers.onHover?.(e.uv.x, e.uv.y)
+                  ? 'pointer'
+                  : 'grab';
+              }
+            : undefined
+        }
+        onPointerOut={
+          handlers
+            ? () => {
+                document.body.style.cursor = '';
+                handlers.onLeave?.();
+              }
+            : undefined
+        }
+      >
         <meshBasicMaterial
           map={texture}
           color={texture ? '#ffffff' : '#0B0B0D'}
           toneMapped={false}
         />
       </mesh>
-      <mesh geometry={glass} position-z={0.002}>
+      <mesh geometry={glass} position-z={0.002} raycast={() => null}>
         <GlassMaterial />
       </mesh>
     </group>
@@ -119,9 +159,10 @@ export interface LaptopProps {
   screen: Texture | null;
   /** 0 = closed, 1 = open. Read every frame, so it can be driven by scroll without re-rendering */
   openness: { current: number };
+  handlers?: ScreenHandlers;
 }
 
-export function Laptop({ screen, openness }: LaptopProps) {
+export function Laptop({ screen, openness, handlers }: LaptopProps) {
   const lid = useRef<Group>(null);
   const L = LAPTOP;
 
@@ -156,13 +197,55 @@ export function Laptop({ screen, openness }: LaptopProps) {
         <Keys />
         <mesh geometry={trackpad} position-y={-0.66}>
           <meshPhysicalMaterial
-            color="#323338"
+            color="#1E1E22"
             roughness={0.42}
             metalness={0.6}
             clearcoat={0.6}
           />
         </mesh>
       </group>
+
+      {/* Hinge barrel along the back edge */}
+      <mesh
+        position={[0, L.baseHeight + 0.012, -L.depth / 2 + 0.03]}
+        rotation-z={Math.PI / 2}
+      >
+        <cylinderGeometry args={[0.03, 0.03, L.width - 0.7, 24]} />
+        <meshStandardMaterial color="#2A2A2F" metalness={0.9} roughness={0.35} />
+      </mesh>
+      {/* Rubber feet */}
+      {([-1, 1] as const).flatMap(x =>
+        ([-1, 1] as const).map(z => (
+          <mesh
+            key={`${x}${z}`}
+            position={[x * (L.width / 2 - 0.3), -0.008, z * (L.depth / 2 - 0.28)]}
+          >
+            <cylinderGeometry args={[0.07, 0.07, 0.016, 20]} />
+            <meshStandardMaterial color="#0B0B0C" roughness={0.9} />
+          </mesh>
+        ))
+      )}
+      {/* Ports on each side */}
+      {([-1, 1] as const).flatMap(side =>
+        [0.2, 0.46, 0.72].map(z => (
+          <mesh
+            key={`${side}${z}`}
+            position={[
+              side * (L.width / 2 + 0.001),
+              L.baseHeight / 2,
+              -L.depth / 2 + z + 0.6,
+            ]}
+          >
+            <boxGeometry args={[0.012, 0.03, 0.11]} />
+            <meshStandardMaterial color="#050506" roughness={0.5} />
+          </mesh>
+        ))
+      )}
+      {/* Ember accent along the front edge, where the thumb notch is */}
+      <mesh position={[0, L.baseHeight - 0.02, L.depth / 2 - 0.004]}>
+        <boxGeometry args={[0.5, 0.012, 0.012]} />
+        <meshBasicMaterial color={brand.ember} toneMapped={false} />
+      </mesh>
 
       {/* Lid pivots on the back edge of the base */}
       <group ref={lid} position={[0, L.baseHeight + 0.004, -L.depth / 2 + 0.02]}>
@@ -174,7 +257,7 @@ export function Laptop({ screen, openness }: LaptopProps) {
             <BezelMaterial />
           </mesh>
           <group position-y={L.screen.lift}>
-            <Screen {...L.screen} texture={screen} z={0.003} />
+            <Screen {...L.screen} texture={screen} z={0.003} handlers={handlers} />
           </group>
           <mesh position={[0, L.lidHeight / 2 - 0.045, 0.004]}>
             <circleGeometry args={[0.012, 16]} />
@@ -266,9 +349,11 @@ export const TABLET = {
 export function Tablet({
   screen,
   portrait = false,
+  handlers,
 }: {
   screen: Texture | null;
   portrait?: boolean;
+  handlers?: ScreenHandlers;
 }) {
   const T = TABLET;
   const body = useMemo(
@@ -295,12 +380,28 @@ export function Tablet({
             : T.screen)}
           texture={screen}
           z={0.003}
+          handlers={handlers}
         />
       </group>
       <mesh position={[0, T.height / 2 - 0.045, 0.004]}>
         <circleGeometry args={[0.011, 16]} />
         <meshBasicMaterial color="#141416" />
       </mesh>
+      {/* Power and volume buttons */}
+      <mesh position={[-0.5, T.height / 2 + 0.003, -T.thickness / 2]}>
+        <boxGeometry args={[0.2, 0.008, 0.026]} />
+        <BodyMaterial />
+      </mesh>
+      <mesh position={[T.width / 2 + 0.003, 0.3, -T.thickness / 2]}>
+        <boxGeometry args={[0.008, 0.3, 0.026]} />
+        <BodyMaterial />
+      </mesh>
+      <CameraModule
+        x={-T.width / 2 + 0.2}
+        y={T.height / 2 - 0.2}
+        z={-T.thickness - 0.002}
+        lenses={1}
+      />
     </group>
   );
 }
@@ -315,7 +416,13 @@ export const PHONE = {
   screen: { width: 0.68, height: 1.474, radius: 0.095 },
 } as const;
 
-export function Phone({ screen }: { screen: Texture | null }) {
+export function Phone({
+  screen,
+  handlers,
+}: {
+  screen: Texture | null;
+  handlers?: ScreenHandlers;
+}) {
   const P = PHONE;
   const body = useMemo(
     () => roundedSlab(P.width, P.height, P.thickness, P.radius, 0.022),
@@ -325,6 +432,7 @@ export function Phone({ screen }: { screen: Texture | null }) {
     () => roundedPlane(P.width - 0.012, P.height - 0.012, P.radius - 0.006),
     []
   );
+  const island = useMemo(() => roundedPlane(0.2, 0.052, 0.026), []);
 
   return (
     <group>
@@ -334,12 +442,28 @@ export function Phone({ screen }: { screen: Texture | null }) {
       <mesh geometry={bezel} position-z={0.0015}>
         <BezelMaterial />
       </mesh>
-      <Screen {...P.screen} texture={screen} z={0.003} />
-      {/* Punch-hole front camera */}
-      <mesh position={[0, P.screen.height / 2 - 0.035, 0.0055]}>
-        <circleGeometry args={[0.014, 24]} />
+      <Screen {...P.screen} texture={screen} z={0.003} handlers={handlers} />
+      {/* Front camera island */}
+      <mesh geometry={island} position={[0, P.screen.height / 2 - 0.045, 0.0055]}>
         <meshBasicMaterial color="#030304" />
       </mesh>
+      {/* Speaker grille and charging port on the bottom edge */}
+      {[-0.18, -0.12, -0.06].map(x => (
+        <mesh key={x} position={[x, -P.height / 2 - 0.0015, -P.thickness / 2]}>
+          <cylinderGeometry args={[0.012, 0.012, 0.006, 12]} />
+          <meshStandardMaterial color="#0A0A0B" />
+        </mesh>
+      ))}
+      <mesh position={[0.08, -P.height / 2 - 0.0015, -P.thickness / 2]}>
+        <boxGeometry args={[0.1, 0.006, 0.022]} />
+        <meshStandardMaterial color="#050506" />
+      </mesh>
+      <CameraModule
+        x={-P.width / 2 + 0.17}
+        y={P.height / 2 - 0.17}
+        z={-P.thickness - 0.002}
+        lenses={3}
+      />
       {/* Side buttons */}
       <mesh position={[P.width / 2 + 0.004, 0.3, -P.thickness / 2]}>
         <boxGeometry args={[0.01, 0.2, 0.03]} />
@@ -353,6 +477,49 @@ export function Phone({ screen }: { screen: Texture | null }) {
         <boxGeometry args={[0.01, 0.12, 0.03]} />
         <BodyMaterial />
       </mesh>
+    </group>
+  );
+}
+
+/** A raised camera plate with `lenses` lenses, on the back of a device (faces -z). */
+function CameraModule({
+  x,
+  y,
+  z,
+  lenses,
+}: {
+  x: number;
+  y: number;
+  z: number;
+  lenses: 1 | 3;
+}) {
+  const spots: [number, number][] =
+    lenses === 3
+      ? [
+          [-0.05, 0.05],
+          [-0.05, -0.05],
+          [0.05, 0],
+        ]
+      : [[0, 0]];
+  const size = lenses === 3 ? 0.24 : 0.12;
+  return (
+    <group position={[x, y, z]} rotation-y={Math.PI}>
+      <mesh>
+        <boxGeometry args={[size, size, 0.012]} />
+        <meshPhysicalMaterial color="#26262B" metalness={0.8} roughness={0.35} />
+      </mesh>
+      {spots.map(([lx, ly]) => (
+        <group key={`${lx}${ly}`} position={[lx, ly, 0.008]} rotation-x={Math.PI / 2}>
+          <mesh>
+            <cylinderGeometry args={[0.032, 0.034, 0.012, 24]} />
+            <meshStandardMaterial color="#1A1B1E" metalness={0.8} roughness={0.25} />
+          </mesh>
+          <mesh position-y={0.0065}>
+            <cylinderGeometry args={[0.022, 0.022, 0.002, 24]} />
+            <meshPhysicalMaterial color="#05060A" roughness={0.05} clearcoat={1} />
+          </mesh>
+        </group>
+      ))}
     </group>
   );
 }

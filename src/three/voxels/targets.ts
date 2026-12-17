@@ -40,6 +40,8 @@ export interface Stage {
   /** Voxels with a non-zero scale */
   visible: number;
   screen?: ScreenRect;
+  /** Drawn as a real 3D device, not as voxels: every voxel is hidden at this stage */
+  solid?: boolean;
 }
 
 /** mulberry32: small, fast, deterministic. */
@@ -319,11 +321,21 @@ export function buildStages(count: number, seed = 7): Stage[] {
     screen,
   });
 
+  /**
+   * Devices are real models, so the voxels hide. They keep their positions on the
+   * device, so the field flies into it as it forms, and vanish there.
+   */
+  const solid = (name: StageName, device: Device, offset: number): Stage => {
+    const base = shape(name, fitBoxes(device.boxes, count), offset, device.screen);
+    for (let i = 3; i < base.data.length; i += 4) base.data[i] = 0;
+    return { ...base, visible: 0, solid: true };
+  };
+
   return [
     shape('orb', orbVoxels(count), 1),
-    shape('laptop', fitBoxes(LAPTOP.boxes, count), 2, LAPTOP.screen),
-    shape('tablet', fitBoxes(TABLET.boxes, count), 3, TABLET.screen),
-    shape('phone', fitBoxes(PHONE.boxes, count), 4, PHONE.screen),
+    solid('laptop', LAPTOP, 2),
+    solid('tablet', TABLET, 3),
+    solid('phone', PHONE, 4),
     shape('pillars', fitBoxes(PILLARS, count), 5),
     shape('beacon', beacon(count, seed), 6),
   ];
