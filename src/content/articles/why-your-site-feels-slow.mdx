@@ -1,0 +1,22 @@
+---
+title: 'Why your site feels slow on a weak connection'
+abstract: Most slow pages are slow for the same few reasons. Here is how we find and fix them.
+date: '2026-12-10'
+featured: true
+---
+
+{/* SAMPLE CONTENT: placeholder article, see src/content/SAMPLE-CONTENT.md */}
+
+A page that loads in one second on an office network can take fifteen on a train. The usual causes are not exotic: oversized images, scripts that block the first paint, and fonts that arrive late.
+
+## Start with the biggest files
+
+Open the network panel, sort by size and look at the top five. In most audits those are images served at twice the size they are shown, or a video that autoplays before anyone asked for it.
+
+## Load less, later
+
+Send only what the first screen needs. Everything else, including heavy 3D scenes, can wait until the page is usable. We test on a throttled connection and a mid-range phone, not on the machine we build on.
+
+## Measure, then decide
+
+Keep a budget for page weight and time to first content. When a change breaks the budget, it does not ship until it is fixed.

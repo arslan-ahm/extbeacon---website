@@ -72,12 +72,12 @@ export const voxelVertex = /* glsl */ `
     // Idle breathing, and a shiver that follows scroll speed
     p += dir * (sin(uTime * 1.3 + aSeed * 6.2831) * 0.012 + uVelocity * 0.004 * aSeed);
 
-    // The pointer pushes voxels out of its way
+    // The pointer nudges nearby voxels aside: a small, local ripple, not a scatter
     vec3 away = p - uPointer;
-    float push = (1.0 - smoothstep(0.0, 1.35, length(away))) * uPointerStrength;
-    p += normalize(away + vec3(0.0, 0.0, 0.001)) * push * 0.75;
+    float push = (1.0 - smoothstep(0.0, 0.9, length(away))) * uPointerStrength;
+    p += normalize(away + vec3(0.0, 0.0, 0.001)) * push * 0.22;
 
-    mat3 r = rotateAxis(dir, burst * 3.0 + push * 1.6);
+    mat3 r = rotateAxis(dir, burst * 3.0 + push * 0.35);
     csm_Position = r * position * s + p;
     csm_Normal = r * normal;
 

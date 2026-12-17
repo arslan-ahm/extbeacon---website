@@ -3,6 +3,7 @@ import { Button } from '~/components/button';
 import { closing, cta, processSection, type ServiceItem } from '~/features/home/content';
 import { Magnetic } from '~/motion/magnetic';
 import type { StageName } from '~/three/voxels/targets';
+import type { WorldMode } from '~/three/world/world-state';
 import styles from './chapters.module.css';
 import { ProcessSteps } from './process-steps';
 
@@ -20,6 +21,7 @@ export function Chapter({
   stage,
   side,
   screen,
+  mode,
   tall,
   label,
   labelledBy,
@@ -29,6 +31,8 @@ export function Chapter({
   stage: StageName;
   side: Side;
   screen?: string;
+  /** What the device's screen shows (data-mode); a screenshot unless told otherwise */
+  mode?: WorldMode;
   tall?: boolean;
   label?: string;
   labelledBy?: string;
@@ -42,6 +46,7 @@ export function Chapter({
       data-stage={stage}
       data-side={side}
       data-screen={screen}
+      data-mode={mode}
       data-tall={tall || undefined}
       aria-label={label}
       aria-labelledby={labelledBy}

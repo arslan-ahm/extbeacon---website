@@ -24,8 +24,24 @@ export function pillarsPose(local: number): Pose {
   return { position: [x - 1.2, 2.2, 10.5], target: [x + 0.3, 1.1, 0] };
 }
 
-export function poseFor(stage: number, local: number): Pose {
+/** Head-on views of each device, for using it, and a wide view of all three together. */
+const FRONT: Record<'laptop' | 'tablet' | 'phone', Pose> = {
+  laptop: { position: [0, 0.5, 7.0], target: [0, 0.1, 0] },
+  tablet: { position: [0, 0, 5.6], target: [0, 0, 0] },
+  phone: { position: [0, 0, 4.6], target: [0, 0, 0] },
+};
+const SUITE: Pose = { position: [0.6, 0.4, 8.8], target: [0.6, -0.85, 0] };
+
+export function poseFor(
+  stage: number,
+  local: number,
+  mode: 'capture' | 'demo' | 'interact' | 'suite' = 'capture',
+  device: 'laptop' | 'tablet' | 'phone' = 'laptop'
+): Pose {
   const name = STAGES[stage] ?? 'orb';
+  if (mode === 'suite' && name !== 'pillars') return SUITE;
+  if (mode === 'interact' && (name === 'laptop' || name === 'tablet' || name === 'phone'))
+    return FRONT[device];
   return name === 'pillars' ? pillarsPose(local) : POSES[name];
 }
 

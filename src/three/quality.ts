@@ -16,6 +16,10 @@ export interface DeviceSignals {
   coarsePointer: boolean;
   /** navigator.connection.saveData */
   saveData: boolean;
+  /** navigator.connection.effectiveType: 'slow-2g' | '2g' | '3g' | '4g' */
+  effectiveType?: string;
+  /** Estimated downlink in Mbit/s */
+  downlinkMbps?: number;
 }
 
 /**
@@ -25,11 +29,18 @@ export interface DeviceSignals {
  */
 export function pickQualityTier(signals: DeviceSignals): QualityTier {
   if (!signals.webgl2 || signals.reducedMotion || signals.saveData) return 'static';
+  // A connection this slow could not fetch the 3D code in a useful time
+  if (signals.effectiveType === 'slow-2g' || signals.effectiveType === '2g')
+    return 'static';
+
+  const slowNetwork =
+    signals.effectiveType === '3g' ||
+    (signals.downlinkMbps !== undefined && signals.downlinkMbps < 1.5);
 
   const lowCores = signals.cores !== undefined && signals.cores <= 4;
   const lowMemory = signals.memoryGb !== undefined && signals.memoryGb <= 4;
 
-  if (lowCores || lowMemory || signals.coarsePointer) return 'low';
+  if (slowNetwork || lowCores || lowMemory || signals.coarsePointer) return 'low';
   return 'high';
 }
 
@@ -45,7 +56,7 @@ export function degradeTier(tier: QualityTier): QualityTier {
 export function readDeviceSignals(): DeviceSignals {
   const nav = navigator as Navigator & {
     deviceMemory?: number;
-    connection?: { saveData?: boolean };
+    connection?: { saveData?: boolean; effectiveType?: string; downlink?: number };
   };
 
   let webgl2 = false;
@@ -62,5 +73,7 @@ export function readDeviceSignals(): DeviceSignals {
     memoryGb: nav.deviceMemory,
     coarsePointer: window.matchMedia('(pointer: coarse)').matches,
     saveData: !!nav.connection?.saveData,
+    effectiveType: nav.connection?.effectiveType,
+    downlinkMbps: nav.connection?.downlink,
   };
 }
