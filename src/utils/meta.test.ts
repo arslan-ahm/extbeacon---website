@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { homeMeta } from '~/features/home/content';
-import { pageMetadata } from './meta';
+import { DEFAULT_SHARE_IMAGE, pageMetadata } from './meta';
 
 const base = { description: 'A page description.', path: '/services' };
 
@@ -42,6 +42,16 @@ describe('pageMetadata', () => {
     });
     expect(meta.openGraph).toMatchObject({ images: [{ url: '/static/banner.jpg' }] });
     expect(meta.twitter).toMatchObject({ images: [{ url: '/static/banner.jpg' }] });
+  });
+});
+
+describe('default share image', () => {
+  test('a page without its own image names the 1200x630 card for Open Graph and Twitter', () => {
+    const meta = pageMetadata({ ...base, title: 'Services' });
+    expect(meta.openGraph).toMatchObject({
+      images: [{ url: DEFAULT_SHARE_IMAGE, width: 1200, height: 630 }],
+    });
+    expect(meta.twitter).toMatchObject({ images: [{ url: DEFAULT_SHARE_IMAGE }] });
   });
 });
 
