@@ -17,7 +17,7 @@ import { pageMetadata } from '~/utils/meta';
 const copy = {
   title: 'Websites, apps and software.',
   subtitle:
-    'Four things we design and build end to end, each made to be fast, clear and yours.',
+    'Four things you can hire us to design and build end to end, each made to be fast, clear and yours.',
   index: 'On this page',
   processLabel: 'How we work',
 };
@@ -25,7 +25,7 @@ const copy = {
 export const metadata = pageMetadata({
   title: 'Web, mobile and software development',
   description:
-    'ExtBeacon designs and builds websites, web apps, iOS and Android apps, software platforms and real-time 3D experiences, from first sketch to launch.',
+    'Hire ExtBeacon to design and build your website, web app, iOS or Android app, software platform or real-time 3D experience, from first sketch to launch.',
   path: '/services',
 });
 

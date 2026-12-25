@@ -14,6 +14,7 @@ import {
 import { themeScript } from '~/components/theme-provider/theme-script';
 import { themeStyles } from '~/components/theme-provider/theme-styles';
 import { config } from '~/config';
+import { homeMeta } from '~/features/home/content';
 import { organizationJsonLd, websiteJsonLd } from '~/lib/schema';
 
 // Urbanist variable (SIL OFL 1.1, see src/assets/fonts/Urbanist-OFL.txt)
@@ -37,7 +38,7 @@ const urbanist = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(config.url),
   title: { default: config.name, template: `${config.name} | %s` },
-  description: config.tagline,
+  description: homeMeta.description,
   applicationName: config.name,
   authors: [{ name: config.name, url: config.url }],
   creator: config.name,

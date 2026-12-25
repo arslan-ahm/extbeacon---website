@@ -43,7 +43,7 @@ export function buildLlmsTxt(input: LlmsInput): string {
     '',
     `> ${input.summary}`,
     '',
-    `ExtBeacon is a digital product studio. Contact: ${config.email}.`,
+    `ExtBeacon is a software company. It builds software for clients, and builds, publishes and sells products of its own. Contact: ${config.email}.`,
     '',
     '## Services',
     ...input.services.map(

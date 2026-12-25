@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { buildLlmsFullTxt, buildLlmsTxt, type LlmsInput } from './llms';
 
 const input: LlmsInput = {
-  summary: 'A digital product studio.',
+  summary: 'A software company.',
   services: [
     { id: 'web', title: 'Websites', description: 'Sites.', points: ['Marketing sites'] },
   ],
@@ -14,7 +14,7 @@ const input: LlmsInput = {
 describe('buildLlmsTxt', () => {
   test('starts with the name and summary, in llms.txt form', () => {
     const txt = buildLlmsTxt(input);
-    expect(txt.startsWith('# ExtBeacon\n\n> A digital product studio.')).toBe(true);
+    expect(txt.startsWith('# ExtBeacon\n\n> A software company.')).toBe(true);
   });
 
   test('links each service to its real section id on the Services page', () => {
