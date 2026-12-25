@@ -6,22 +6,23 @@ import type { StageName } from '~/three/voxels/targets';
  */
 
 export const homeMeta = {
-  title: 'Digital product studio',
+  title: 'Software development and our own products',
   description:
-    'ExtBeacon is a digital product studio that designs and builds websites, web apps, mobile apps and software for businesses that want to stand out.',
+    'ExtBeacon is a software company. Hire us to design and build your website, app or platform, or explore the software products we build and publish ourselves.',
 };
 
 export const cta = { label: 'Start a project', href: '/contact' };
 
 export const hero = {
   title: 'Made to stand out.',
-  subtitle: 'We design and build websites, apps and software that people remember.',
+  subtitle:
+    'A software company. Hire us to build your product, or use the software we build and sell ourselves.',
   secondary: { label: 'What we build', href: '#services' },
 };
 
 export const story = {
-  line: 'Every pixel, placed with purpose.',
-  body: 'From the first sketch to the last line of code, we design and build the whole product in one studio.',
+  line: 'Built for clients and for ourselves.',
+  body: 'Companies hire us to design and build their software. We also build, publish and sell products of our own. Both get the same team and the same care.',
 };
 
 export interface ServiceItem {
@@ -98,7 +99,8 @@ export const processSection = {
 
 export const closing = {
   title: 'Have a project in mind?',
-  subtitle: 'Tell us what you are building, and we will get back to you.',
+  subtitle:
+    'Tell us what you want built, or ask about one of our products, and we will get back to you.',
   disciplines: [
     'Websites',
     'Web apps',

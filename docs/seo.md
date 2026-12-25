@@ -1,6 +1,6 @@
 # ExtBeacon SEO
 
-This document tracks how the ExtBeacon site is made discoverable and how it shares on social platforms. It follows the same practices as the Big Eye SEO plan, adapted to what ExtBeacon actually is: a digital product studio.
+This document tracks how the ExtBeacon site is made discoverable and how it shares on social platforms. It follows the same practices as the Big Eye SEO plan, adapted to what ExtBeacon actually is: a software company that builds software for clients and builds, publishes and sells products of its own.
 
 **Rule:** only state facts the site can back up. No ratings, review counts, client names, prices, founder details or traffic promises unless they are real and the owner has added them.
 
@@ -38,7 +38,7 @@ A wrong address hurts search: the sitemap and canonicals would point at a domain
 
 ### Meta tags
 
-- Unique `<title>` per page, in the form `ExtBeacon | Page`. The home page reads `ExtBeacon | Digital product studio`. Titles are kept under 60 characters.
+- Unique `<title>` per page, in the form `ExtBeacon | Page`. The home page reads `ExtBeacon | Software development and our own products`. Titles are kept under 60 characters.
 - Unique meta description per page. The home description is 140 to 160 characters.
 - Canonical URL on every indexable page (`alternates.canonical`).
 - `og:locale` (`en_US`) on every page. Articles use `og:type` `article` with `article:published_time`.
@@ -82,10 +82,10 @@ These are the search phrases each page should naturally support in its headings 
 
 **Primary**
 
-- digital product studio
-- web design and development
-- mobile app development
-- software development studio
+- software development company
+- custom software development
+- web and mobile app development
+- software products
 
 **Secondary**
 
@@ -99,13 +99,13 @@ These are the search phrases each page should naturally support in its headings 
 
 | Page     | Primary focus                                       |
 | -------- | --------------------------------------------------- |
-| Home     | digital product studio, web and app development     |
+| Home     | software development company, our own products      |
 | Services | web, mobile and software development                |
-| About    | design and development team, digital product studio |
+| About    | software company, who builds and sells our products |
 | Research | how we research users, performance and the market   |
-| Work     | selected web and app projects                       |
+| Work     | client projects and our own software products       |
 | Articles | articles on product design and development          |
-| Contact  | start a web or app project                          |
+| Contact  | hire a software company, ask about our products     |
 
 ## Checklist for a new page or article
 

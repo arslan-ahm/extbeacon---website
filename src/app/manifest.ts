@@ -1,12 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { themeColorMeta } from '~/components/theme-provider';
 import { config } from '~/config';
+import { homeMeta } from '~/features/home/content';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: config.name,
     short_name: config.name,
-    description: config.tagline,
+    description: homeMeta.description,
     start_url: '/',
     display: 'standalone',
     background_color: themeColorMeta.dark,

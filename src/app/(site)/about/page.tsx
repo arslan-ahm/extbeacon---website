@@ -8,9 +8,9 @@ import { pageMetadata } from '~/utils/meta';
 
 // COPY: owner to review. No team names, numbers or clients until they are real.
 const copy = {
-  title: 'One studio, from idea to launch.',
+  title: 'We build software for you, and for us.',
   subtitle:
-    'ExtBeacon is a digital product studio. We design and build websites, apps and software for teams who want to stand out.',
+    'ExtBeacon is a software company. Teams hire us to design and build their products, and we build, publish and sell products of our own.',
   manifesto:
     'Good products are made, not assembled. Design and code belong in the same room.',
   manifestoBody:
@@ -23,9 +23,9 @@ const copy = {
         'One team from first sketch to release, so nothing is lost in a handover.',
     },
     {
-      title: 'Show the work early',
+      title: 'Our own products, same standards',
       description:
-        'Real, clickable progress you can try along the way, not one big reveal.',
+        'The products we publish come from the same team, held to the same standards, as the work we do for clients.',
     },
     {
       title: 'Fast and accessible',
@@ -41,9 +41,9 @@ const copy = {
 };
 
 export const metadata = pageMetadata({
-  title: 'Design and development team',
+  title: 'About our software company',
   description:
-    'Meet the ExtBeacon studio: one team that designs and builds websites, apps and software together, from the first idea to a live launch.',
+    'ExtBeacon is a software company: teams hire us to design and build their products, and we build, publish and sell software of our own.',
   path: '/about',
 });
 

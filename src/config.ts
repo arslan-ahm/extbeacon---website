@@ -6,12 +6,12 @@ import { FALLBACK_SITE_URL } from '~/lib/site-url';
  */
 export const config = {
   name: 'ExtBeacon',
-  tagline: 'Digital product studio',
+  tagline: 'Software company',
   /**
    * Large first word(s) of the home intro. This row never wraps, so keep it short
    * (about 14 characters) or it overflows on phones.
    */
-  introTitle: 'Product studio',
+  introTitle: 'Software',
   /** Resolved at build time by next.config.ts (see src/lib/site-url.ts) */
   url: process.env.NEXT_PUBLIC_SITE_URL ?? FALLBACK_SITE_URL,
   email: 'hello@extbeacon.com',
