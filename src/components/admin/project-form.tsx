@@ -1,7 +1,8 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { saveProjectAction } from '~/lib/admin/actions';
+import { slugify, wordsHint } from '~/lib/admin/projects-view';
 import { PLATFORMS, type ProjectInput } from '~/lib/content/schemas';
 import styles from './admin.module.css';
 import {
@@ -26,6 +27,22 @@ export function ProjectForm({
   const action = useMemo(() => saveProjectAction.bind(null, id ?? ''), [id]);
   const { error, pending, onSubmit } = useAdminAction(action);
 
+  const [title, setTitle] = useState(data?.title ?? '');
+  const [slug, setSlug] = useState(data?.slug ?? '');
+  const [summary, setSummary] = useState(data?.summary ?? '');
+  // A new project's address follows its name until someone types in the address field.
+  // An existing project's address is left alone: changing it breaks links to the page.
+  const slugEdited = useRef(Boolean(id));
+
+  const onTitle = (value: string) => {
+    setTitle(value);
+    if (!slugEdited.current) setSlug(slugify(value));
+  };
+  const onSlug = (value: string) => {
+    slugEdited.current = value !== '';
+    setSlug(value);
+  };
+
   return (
     <form onSubmit={onSubmit} className={styles.form}>
       {!connected && (
@@ -39,7 +56,8 @@ export function ProjectForm({
         <TextInput
           name="title"
           label="Project name"
-          defaultValue={data?.title}
+          value={title}
+          onChange={onTitle}
           required
           maxLength={120}
         />
@@ -55,8 +73,15 @@ export function ProjectForm({
         <TextInput
           name="slug"
           label="Web address"
-          hint="Lowercase, with dashes"
-          defaultValue={data?.slug}
+          hint={
+            id
+              ? `/work/${slug}. Changing it breaks links to the old address.`
+              : slug
+                ? `/work/${slug}`
+                : 'Filled in from the name. Lowercase, with dashes.'
+          }
+          value={slug}
+          onChange={onSlug}
           required
           maxLength={120}
         />
@@ -82,8 +107,9 @@ export function ProjectForm({
       <TextArea
         name="summary"
         label="Summary"
-        hint="25 words or fewer"
-        defaultValue={data?.summary}
+        hint={wordsHint(summary, 25)}
+        value={summary}
+        onChange={setSummary}
         rows={2}
         required
         maxLength={300}

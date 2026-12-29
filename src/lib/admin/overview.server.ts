@@ -25,6 +25,8 @@ interface Item {
   published: boolean;
   /** YYYY-MM-DD or ISO time; empty when unknown */
   updatedAt: string;
+  /** Placeholder content to replace before launch */
+  sample?: boolean;
 }
 
 export interface RecentChange extends Item {
@@ -61,6 +63,19 @@ const counts = (items: Item[]): Counts => ({
   published: items.filter(item => item.published).length,
 });
 
+/** The projects written in the site's code, which the public Work page shows. */
+function builtInProjectItems(): Item[] {
+  return codeProjects.map(project => ({
+    kind: 'Project',
+    id: null,
+    title: project.title,
+    slug: project.slug,
+    published: true,
+    updatedAt: '',
+    sample: project.sample,
+  }));
+}
+
 /** Content built into the site, shown until the database is connected. */
 async function builtIn() {
   const { posts, featured } = await getPosts();
@@ -72,14 +87,7 @@ async function builtIn() {
     published: true,
     updatedAt: post.frontmatter.date,
   }));
-  const projects: Item[] = codeProjects.map(project => ({
-    kind: 'Project',
-    id: null,
-    title: project.title,
-    slug: project.slug,
-    published: true,
-    updatedAt: '',
-  }));
+  const projects = builtInProjectItems();
   const research: Item[] = researchPage.chapters.map(chapter => ({
     kind: 'Research',
     id: null,
@@ -139,14 +147,32 @@ const EDIT_PATH: Record<Item['kind'], string> = {
 export async function getOverview(): Promise<Overview> {
   const connected = isDatabaseConfigured();
   const login = adminConfig();
-  const content = connected ? await fromDatabase() : await builtIn();
+  const loaded = connected ? await fromDatabase() : await builtIn();
+  // The public Work page shows the built-in projects, so the admin lists them as well,
+  // next to any saved in the database (a database project with the same slug wins).
+  const savedSlugs = new Set(loaded.projects.map(project => project.slug));
+  const content = {
+    ...loaded,
+    projects: connected
+      ? [
+          ...loaded.projects,
+          ...builtInProjectItems().filter(project => !savedSlugs.has(project.slug)),
+        ]
+      : loaded.projects,
+  };
 
   const all = [...content.articles, ...content.projects, ...content.research];
-  const sampleRows = all.filter(item => item.slug.startsWith(SAMPLE_PREFIX)).length;
+  const sampleRows = all.filter(
+    item => item.sample || item.slug.startsWith(SAMPLE_PREFIX)
+  ).length;
 
   const items: RecentChange[] = all.map(item => ({
     ...item,
-    editHref: item.id ? `/supervise/${EDIT_PATH[item.kind]}/${item.id}` : null,
+    editHref: item.id
+      ? `/supervise/${EDIT_PATH[item.kind]}/${item.id}`
+      : item.kind === 'Project'
+        ? `/supervise/projects/${item.slug}`
+        : null,
   }));
   const recent = items
     .filter(item => item.updatedAt !== '')
@@ -193,7 +219,7 @@ export async function getOverview(): Promise<Overview> {
         path: '/work',
         live: codeProjects.length > 0,
         note: connected
-          ? `${projectCounts.published} published in the admin (the Work page still reads built-in projects)`
+          ? `${loaded.projects.length} saved in the admin, ${codeProjects.length} built into the site (the Work page shows the built-in ones)`
           : `${codeProjects.length} built into the site`,
       },
     ],

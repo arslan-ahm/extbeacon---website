@@ -55,10 +55,7 @@ describe('buildNotifications', () => {
   });
   test('counts are pluralised and part of the id', () => {
     const list = buildNotifications({ ...base, sampleRows: 1, drafts: 3 });
-    expect(list.map(n => n.title)).toEqual([
-      '1 sample item in the database',
-      '3 unpublished drafts',
-    ]);
+    expect(list.map(n => n.title)).toEqual(['1 sample item', '3 unpublished drafts']);
     expect(list.map(n => n.id)).toEqual(['sample-1', 'drafts-3']);
   });
   test('missing login is reported', () => {

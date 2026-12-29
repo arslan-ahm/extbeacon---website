@@ -92,8 +92,8 @@ export function buildNotifications(input: NotificationInput): AdminNotification[
     list.push({
       id: `sample-${input.sampleRows}`,
       tone: 'info',
-      title: `${plural(input.sampleRows, 'sample item')} in the database`,
-      detail: 'Delete sample content before launch.',
+      title: plural(input.sampleRows, 'sample item'),
+      detail: 'Replace the placeholder content before launch.',
       href: '/supervise/dashboard',
     });
   }
