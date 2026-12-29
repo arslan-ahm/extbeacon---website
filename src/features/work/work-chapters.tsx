@@ -9,9 +9,12 @@ import { type Project, projectScreens } from '~/lib/work';
  */
 export function WorkChapters({
   projects,
+  title,
   headingLevel = 2,
 }: {
   projects: readonly Project[];
+  /** Shown once, above the first project (the home page names the block) */
+  title?: string;
   headingLevel?: 2 | 3;
 }) {
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
@@ -30,6 +33,7 @@ export function WorkChapters({
         screen={first.screen.image.src}
         labelledBy={titleId}
       >
+        {i === 0 && title && <h2 className={styles.label}>{title}</h2>}
         <p className={styles.meta}>
           {project.client}, {project.year}
         </p>

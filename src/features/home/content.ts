@@ -34,6 +34,10 @@ export interface ServiceItem {
   points: string[];
 }
 
+export const workSection = {
+  title: 'Our work',
+};
+
 export const servicesSection = {
   title: 'What we build',
   items: [

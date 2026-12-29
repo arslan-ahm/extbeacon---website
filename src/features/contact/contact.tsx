@@ -16,7 +16,7 @@ import styles from './contact.module.css';
 const copy = {
   title: 'Start a project',
   subtitle:
-    'Tell us what you are building and where you want it to go. We read every message.',
+    'Tell us what you want built, or ask about one of our products. We read every message.',
   sent: 'Message sent',
   sentBody: 'Thanks for reaching out. We will reply to the email you gave us.',
 };

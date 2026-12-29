@@ -14,7 +14,7 @@ import { KineticLine } from '~/features/sections/kinetic-line';
 import { WorkChapters } from '~/features/work/work-chapters';
 import { Magnetic } from '~/motion/magnetic';
 import { WorldDriver } from '~/three/world/world-driver';
-import { cta, hero, servicesSection, story } from './content';
+import { cta, hero, servicesSection, story, workSection } from './content';
 
 export function Home() {
   return (
@@ -57,7 +57,7 @@ export function Home() {
 
       {projects.length > 0 && (
         <div id="work">
-          <WorkChapters projects={projects} />
+          <WorkChapters projects={projects} title={workSection.title} headingLevel={3} />
         </div>
       )}
 

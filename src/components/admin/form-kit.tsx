@@ -60,17 +60,26 @@ export function TextInput(props: {
   label: string;
   hint?: string;
   defaultValue?: string;
+  /** Controlled use: pass value and onChange together, without defaultValue */
+  value?: string;
+  onChange?: (value: string) => void;
   type?: 'text' | 'date' | 'number' | 'url' | 'email';
   required?: boolean;
   maxLength?: number;
   min?: number;
   max?: number;
 }) {
-  const { label, hint, ...input } = props;
+  const { label, hint, onChange, ...input } = props;
   const id = useId();
   return (
     <Field label={label} hint={hint} htmlFor={id}>
-      <input id={id} className={styles.input} type={input.type ?? 'text'} {...input} />
+      <input
+        id={id}
+        className={styles.input}
+        type={input.type ?? 'text'}
+        {...input}
+        onChange={onChange ? event => onChange(event.target.value) : undefined}
+      />
     </Field>
   );
 }
@@ -80,12 +89,15 @@ export function TextArea(props: {
   label: string;
   hint?: string;
   defaultValue?: string;
+  /** Controlled use: pass value and onChange together, without defaultValue */
+  value?: string;
+  onChange?: (value: string) => void;
   rows?: number;
   required?: boolean;
   maxLength?: number;
   large?: boolean;
 }) {
-  const { label, hint, large, ...area } = props;
+  const { label, hint, large, onChange, ...area } = props;
   const id = useId();
   return (
     <Field label={label} hint={hint} htmlFor={id}>
@@ -94,6 +106,7 @@ export function TextArea(props: {
         className={large ? styles.textarea : styles.input}
         rows={area.rows ?? 3}
         {...area}
+        onChange={onChange ? event => onChange(event.target.value) : undefined}
       />
     </Field>
   );

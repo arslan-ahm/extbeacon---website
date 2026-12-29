@@ -12,6 +12,7 @@ export default {
     'Scheduling and routing for field engineers, with a phone app that closes jobs on site.',
   services: ['Product design', 'Web app', 'Mobile app'],
   platforms: ['Web', 'iOS'],
+  sample: true,
   featured: true,
   order: 1,
   // SAMPLE CONTENT: an example of the small simulator shown on the devices.

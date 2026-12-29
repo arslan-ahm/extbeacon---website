@@ -2,7 +2,7 @@ import Link from 'next/link';
 import styles from '~/components/admin/admin.module.css';
 import { Notice } from '~/components/admin/notice';
 import { requireAdmin } from '~/lib/admin/guard.server';
-import { getOverview, SAMPLE_PREFIX } from '~/lib/admin/overview.server';
+import { getOverview } from '~/lib/admin/overview.server';
 import { formatDate } from '~/utils/date';
 
 // Admin pages depend on the signed-in session, so they are never prerendered
@@ -54,7 +54,7 @@ export default async function DashboardPage() {
           <Kpi
             label="Sample items"
             value={overview.sampleRows}
-            sub={`Slugs starting "${SAMPLE_PREFIX}". Delete before launch.`}
+            sub="Placeholder content to replace before launch."
           />
         </div>
       </section>

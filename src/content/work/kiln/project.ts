@@ -11,6 +11,7 @@ export default {
     'A product analytics dashboard that turns raw events into funnels and clear weekly reports.',
   services: ['Data design', 'Web app'],
   platforms: ['Web', 'Cloud'],
+  sample: true,
   featured: false,
   order: 3,
   // SAMPLE CONTENT: an example of the small simulator shown on the devices.

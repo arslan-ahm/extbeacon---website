@@ -1,6 +1,8 @@
 import { notFound } from 'next/navigation';
 import styles from '~/components/admin/admin.module.css';
+import { BuiltInProject } from '~/components/admin/built-in-project';
 import { ProjectForm } from '~/components/admin/project-form';
+import { projects as builtInProjects } from '~/content/work';
 import { requireAdmin } from '~/lib/admin/guard.server';
 import { UUID } from '~/lib/admin/ids';
 import { isDatabaseConfigured } from '~/lib/content/database.server';
@@ -28,7 +30,13 @@ export default async function EditProjectPage({
       </>
     );
   }
-  if (!UUID.test(id) || !connected) notFound();
+  // A project written in the site's code is shown read-only, found by its slug
+  if (!UUID.test(id)) {
+    const builtIn = builtInProjects.find(project => project.slug === id);
+    if (builtIn) return <BuiltInProject project={builtIn} />;
+    notFound();
+  }
+  if (!connected) notFound();
 
   const record = await getProject(id);
   if (!record) notFound();
