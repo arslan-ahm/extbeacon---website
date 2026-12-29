@@ -129,6 +129,8 @@ export const projectSchema = z
       .optional(),
     demo: demoSchema.optional(),
     featured: z.boolean().default(false),
+    /** Placeholder content to replace before launch; shown as "Sample" in the admin */
+    sample: z.boolean().default(false),
     order: z.number().int(),
     devices: z
       .object({

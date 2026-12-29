@@ -11,6 +11,7 @@ export default {
     'A mobile banking app for freelancers: balances, quick transfers and spending at a glance.',
   services: ['Product design', 'Mobile app'],
   platforms: ['iOS', 'Android'],
+  sample: true,
   featured: true,
   order: 2,
   // SAMPLE CONTENT: an example of the small simulator shown on the devices.

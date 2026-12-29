@@ -12,6 +12,7 @@ export default {
     'Shipment tracking and a driver board for a regional freight company, built to cut empty miles.',
   services: ['Web design', 'Development', 'Mobile app'],
   platforms: ['Web', 'iOS', 'Android'],
+  sample: true,
   featured: false,
   order: 4,
   // SAMPLE CONTENT: an example of the small simulator shown on the devices.
