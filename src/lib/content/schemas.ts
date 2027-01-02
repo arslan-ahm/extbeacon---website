@@ -36,7 +36,11 @@ export const articleSchema = z.object({
   slug,
   title: text(140, 'Title'),
   abstract: text(300, 'Summary'),
-  body: z.string().trim().min(1, 'Write the article body'),
+  body: z
+    .string()
+    .trim()
+    .min(1, 'Write the article body')
+    .max(100_000, 'The article is too long (limit 100,000 characters)'),
   publishedOn: isoDate,
   banner: bannerUrl,
   featured: z.boolean(),

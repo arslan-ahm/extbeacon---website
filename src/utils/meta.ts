@@ -15,6 +15,8 @@ interface PageMetadataOptions {
   ogImage?: string;
   /** Set for articles: makes the page an Open Graph `article` with its publish date */
   publishedTime?: string;
+  /** Keep the page out of search results (placeholder content) */
+  noindex?: boolean;
 }
 
 /** Consistent per-page SEO metadata: title, description, canonical URL, Open Graph and Twitter. */
@@ -25,6 +27,7 @@ export function pageMetadata({
   absoluteTitle,
   ogImage,
   publishedTime,
+  noindex,
 }: PageMetadataOptions): Metadata {
   const fullTitle =
     absoluteTitle || !title ? (title ?? config.name) : `${config.name} | ${title}`;
@@ -37,6 +40,7 @@ export function pageMetadata({
   return {
     title: { absolute: fullTitle },
     description,
+    ...(noindex ? { robots: { index: false, follow: false } } : {}),
     alternates: { canonical: path },
     openGraph: {
       title: fullTitle,

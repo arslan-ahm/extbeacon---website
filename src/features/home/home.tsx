@@ -2,19 +2,14 @@ import { Button } from '~/components/button';
 import { Footer } from '~/components/footer';
 import { LogoMark } from '~/components/logo';
 import { projects } from '~/content/work';
-import {
-  Chapter,
-  ClosingChapter,
-  ProcessChapter,
-  ServiceChapters,
-} from '~/features/sections/chapters';
+import { Chapter, ClosingChapter } from '~/features/sections/chapters';
 import styles from '~/features/sections/chapters.module.css';
 import { HeroTitle } from '~/features/sections/hero-title';
 import { KineticLine } from '~/features/sections/kinetic-line';
 import { WorkChapters } from '~/features/work/work-chapters';
 import { Magnetic } from '~/motion/magnetic';
 import { WorldDriver } from '~/three/world/world-driver';
-import { cta, hero, servicesSection, story, workSection } from './content';
+import { cta, hero, story, workSection } from './content';
 
 export function Home() {
   return (
@@ -61,11 +56,6 @@ export function Home() {
         </div>
       )}
 
-      <div id="services">
-        <ServiceChapters items={servicesSection.items} title={servicesSection.title} />
-      </div>
-
-      <ProcessChapter />
       <ClosingChapter />
       <Footer />
     </div>

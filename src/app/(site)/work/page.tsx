@@ -10,15 +10,15 @@ import { pageMetadata } from '~/utils/meta';
 
 // COPY: owner to review
 const copy = {
-  title: 'Selected work.',
+  title: 'Our projects.',
   subtitle:
-    'Software we built for clients, and products we publish ourselves, shown on the screens they run on.',
+    'The software ExtBeacon builds and publishes, shown on the screens it runs on.',
 };
 
 export const metadata = pageMetadata({
-  title: 'Work and products',
+  title: 'Projects',
   description:
-    'Software ExtBeacon has built for clients, and products it builds, publishes and sells itself: websites, apps and platforms.',
+    'The software projects ExtBeacon builds and publishes, from web apps to mobile apps, shown on the screens they run on.',
   path: '/work',
 });
 

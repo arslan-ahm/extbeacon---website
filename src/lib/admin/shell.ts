@@ -19,7 +19,7 @@ export interface AdminNotification {
 export const PAGE_ENTRIES: readonly SearchEntry[] = [
   { label: 'Dashboard', hint: 'Page', href: '/supervise/dashboard' },
   { label: 'Blog', hint: 'Page', href: '/supervise/articles' },
-  { label: 'Work', hint: 'Page', href: '/supervise/projects' },
+  { label: 'Projects', hint: 'Page', href: '/supervise/projects' },
   { label: 'Research', hint: 'Page', href: '/supervise/research' },
   { label: 'New article', hint: 'Action', href: '/supervise/articles/new' },
   { label: 'New project', hint: 'Action', href: '/supervise/projects/new' },

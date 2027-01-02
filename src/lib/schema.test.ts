@@ -5,7 +5,6 @@ import {
   LOGO_URL,
   organizationJsonLd,
   serializeJsonLd,
-  servicesItemListJsonLd,
   websiteJsonLd,
 } from './schema';
 
@@ -104,39 +103,5 @@ describe('blogPostingJsonLd', () => {
   test('keeps an absolute banner URL unchanged', () => {
     const url = 'https://cdn.example.com/banner.png';
     expect(blogPostingJsonLd({ ...base, banner: url }).image).toBe(url);
-  });
-});
-
-describe('servicesItemListJsonLd', () => {
-  test('lists each service in order, linked to its section', () => {
-    const list = servicesItemListJsonLd([
-      { id: 'web', title: 'Websites', description: 'Sites.' },
-      { id: 'mobile', title: 'Mobile apps', description: 'Apps.' },
-    ]);
-    expect(list['@type']).toBe('ItemList');
-    expect(list.itemListElement).toEqual([
-      {
-        '@type': 'ListItem',
-        position: 1,
-        item: {
-          '@type': 'Service',
-          name: 'Websites',
-          description: 'Sites.',
-          url: 'https://extbeacon.com/services#web',
-          provider: { '@id': 'https://extbeacon.com/#organization' },
-        },
-      },
-      {
-        '@type': 'ListItem',
-        position: 2,
-        item: {
-          '@type': 'Service',
-          name: 'Mobile apps',
-          description: 'Apps.',
-          url: 'https://extbeacon.com/services#mobile',
-          provider: { '@id': 'https://extbeacon.com/#organization' },
-        },
-      },
-    ]);
   });
 });

@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import styles from '~/components/admin/admin.module.css';
 import { DeleteForm } from '~/components/admin/delete-form';
@@ -10,18 +11,18 @@ import {
   filterRows,
   isFiltered,
   isSampleSlug,
-  KIND_LABEL,
   kindOf,
   type ProjectRow,
   parseFilters,
 } from '~/lib/admin/projects-view';
 import { isDatabaseConfigured } from '~/lib/content/database.server';
 import { listProjects } from '~/lib/content/store.server';
+import { projectScreens } from '~/lib/work';
 
 // Admin pages depend on the signed-in session, so they are never prerendered
 export const dynamic = 'force-dynamic';
 
-export const metadata = { title: 'Work' };
+export const metadata = { title: 'Projects' };
 
 type Params = {
   saved?: string;
@@ -51,9 +52,14 @@ export default async function ProjectsAdmin({
     published: true,
     kind: kindOf(project.client, owner),
     sample: project.sample,
+    summary: project.summary,
     platforms: project.platforms,
     liveUrl: project.url ?? project.links?.web,
   }));
+  // The first screen of each built-in project, for its card
+  const thumbs = new Map(
+    builtInProjects.map(project => [project.slug, projectScreens(project)[0]?.screen])
+  );
   const savedRows: ProjectRow[] = connected
     ? (await listProjects()).map(record => ({
         id: record.id,
@@ -64,6 +70,7 @@ export default async function ProjectsAdmin({
         published: record.data.published,
         kind: kindOf(record.data.client, owner),
         sample: isSampleSlug(record.data.slug),
+        summary: record.data.summary,
         platforms: record.data.platforms,
         liveUrl: record.data.url || undefined,
       }))
@@ -79,17 +86,20 @@ export default async function ProjectsAdmin({
   const filters = parseFilters(params);
   const shown = filterRows(rows, filters);
   const filtered = isFiltered(filters);
-  const ours = rows.filter(row => row.kind === 'product').length;
+  const samples = rows.filter(row => row.sample).length;
   const flash = flashFrom(params);
 
   return (
     <>
       <div className={styles.toolbar}>
         <div>
-          <h1 className={styles.title}>Work</h1>
+          <h1 className={styles.title}>Projects</h1>
           <p className={styles.subtitle} style={{ margin: 0 }}>
-            {rows.length} project{rows.length === 1 ? '' : 's'}: {ours} of our own,{' '}
-            {rows.length - ours} for clients.
+            {rows.length} project{rows.length === 1 ? '' : 's'}
+            {samples > 0
+              ? `, ${samples} still placeholder${samples === 1 ? '' : 's'}`
+              : ''}
+            .
           </p>
         </div>
         {connected && (
@@ -101,15 +111,15 @@ export default async function ProjectsAdmin({
 
       {!connected && (
         <Notice tone="info">
-          These projects are built into the site. Open one to see its details and where to
-          change it. Connect the database to add and edit projects here.
+          These projects are built into the site. Open one to edit it and watch the real
+          page change as you type. Connect the database to add and edit projects here.
         </Notice>
       )}
       {connected && (
         <Notice tone="info">
-          The Work page on the site shows the projects built into it. Those are tagged
-          "Built into the site" and are changed in the code. Projects saved here show on
-          the site once it is switched to read from the database.
+          The Projects page on the site shows the projects built into it. Those are tagged
+          "Built into the site" and are edited with the live preview. Projects saved here
+          show on the site once it is switched to read from the database.
         </Notice>
       )}
       {flash && <Notice tone={flash.tone}>{flash.text}</Notice>}
@@ -122,20 +132,10 @@ export default async function ProjectsAdmin({
               type="search"
               name="q"
               defaultValue={filters.q}
-              placeholder="Search by name, client or platform"
+              placeholder="Search by name or platform"
               aria-label="Search projects"
               maxLength={80}
             />
-            <select
-              className={`${styles.select} ${styles.filterSelect}`}
-              name="kind"
-              defaultValue={filters.kind}
-              aria-label="Type"
-            >
-              <option value="all">All types</option>
-              <option value="product">{KIND_LABEL.product}</option>
-              <option value="client">{KIND_LABEL.client}</option>
-            </select>
             <select
               className={`${styles.select} ${styles.filterSelect}`}
               name="status"
@@ -181,56 +181,74 @@ export default async function ProjectsAdmin({
               Showing {shown.length} of {rows.length}
             </p>
           )}
-          <div className={styles.tableWrap}>
-            <table className={`${styles.table} ${styles.tableResponsive}`}>
-              <thead>
-                <tr>
-                  <th scope="col">Project</th>
-                  <th scope="col" className={styles.hideSmall}>
-                    Client
-                  </th>
-                  <th scope="col" className={styles.hideSmall}>
-                    Year
-                  </th>
-                  <th scope="col" className={styles.hideSmall}>
-                    Platforms
-                  </th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map(row => (
-                  <ProjectTableRow
-                    key={row.id ?? row.slug}
-                    row={row}
-                    tagBuiltIn={connected}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className={styles.cards}>
+            {shown.map(row => (
+              <ProjectCard
+                key={row.id ?? row.slug}
+                row={row}
+                thumb={thumbs.get(row.slug)}
+                tagBuiltIn={connected}
+              />
+            ))}
+          </ul>
         </>
       )}
     </>
   );
 }
 
-function ProjectTableRow({ row, tagBuiltIn }: { row: ProjectRow; tagBuiltIn: boolean }) {
+type Thumb = ReturnType<typeof projectScreens>[number]['screen'] | undefined;
+
+function ProjectCard({
+  row,
+  thumb,
+  tagBuiltIn,
+}: {
+  row: ProjectRow;
+  thumb: Thumb;
+  tagBuiltIn: boolean;
+}) {
   const detailHref = `/supervise/projects/${row.id ?? row.slug}`;
   return (
-    <tr>
-      <td>
-        <Link className={styles.link} href={detailHref}>
-          {row.title}
-        </Link>
-        <span className={styles.rowSub}>/work/{row.slug}</span>
-        <div className={styles.tags}>
-          <span
-            className={`${styles.tag} ${row.kind === 'product' ? styles.tagProduct : ''}`}
-          >
-            {KIND_LABEL[row.kind]}
+    <li className={styles.projectCard}>
+      <Link
+        href={detailHref}
+        className={styles.cardThumb}
+        aria-label={`${row.id ? 'Edit' : 'Open'} ${row.title}`}
+      >
+        {thumb ? (
+          <Image
+            src={thumb.image.src}
+            width={thumb.image.width}
+            height={thumb.image.height}
+            sizes="(max-width: 700px) 90vw, 360px"
+            alt=""
+          />
+        ) : (
+          <span className={styles.cardInitial} aria-hidden>
+            {row.title.slice(0, 1).toUpperCase()}
           </span>
+        )}
+      </Link>
+      <div className={styles.cardBody}>
+        <div>
+          <h2 className={styles.cardTitle}>
+            <Link className={styles.link} href={detailHref}>
+              {row.title}
+            </Link>
+          </h2>
+          <span className={styles.rowSub}>
+            /work/{row.slug}, {row.year}
+          </span>
+        </div>
+        {row.summary && <p className={styles.cardSummary}>{row.summary}</p>}
+        <div className={styles.tags} style={{ marginTop: 0 }}>
+          <span className={styles.tag}>{row.published ? 'Published' : 'Draft'}</span>
+          {row.platforms.map(platform => (
+            <span key={platform} className={styles.tag}>
+              {platform}
+            </span>
+          ))}
           {row.sample && (
             <span className={`${styles.tag} ${styles.tagSample}`}>Sample</span>
           )}
@@ -238,17 +256,9 @@ function ProjectTableRow({ row, tagBuiltIn }: { row: ProjectRow; tagBuiltIn: boo
             <span className={styles.tag}>Built into the site</span>
           )}
         </div>
-      </td>
-      <td className={`${styles.muted} ${styles.hideSmall}`}>{row.client}</td>
-      <td className={`${styles.muted} ${styles.hideSmall}`}>{row.year}</td>
-      <td className={`${styles.muted} ${styles.hideSmall}`}>
-        {row.platforms.join(', ')}
-      </td>
-      <td>{row.published ? 'Published' : 'Draft'}</td>
-      <td>
         <div className={styles.actions}>
-          <Link className={styles.buttonGhost} href={detailHref}>
-            {row.id ? 'Edit' : 'Details'}
+          <Link className={styles.button} href={detailHref}>
+            {row.id ? 'Edit' : 'Edit and preview'}
           </Link>
           {row.published && (
             <Link
@@ -274,7 +284,7 @@ function ProjectTableRow({ row, tagBuiltIn }: { row: ProjectRow; tagBuiltIn: boo
             <DeleteForm action={deleteProjectAction} id={row.id} title={row.title} />
           )}
         </div>
-      </td>
-    </tr>
+      </div>
+    </li>
   );
 }

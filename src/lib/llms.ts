@@ -5,12 +5,14 @@ import { config } from '~/config';
  * content as the pages, so they cannot drift. Only facts the site already states.
  */
 
-export interface LlmsService {
-  /** The section id on the Services page, e.g. 'web' */
-  id: string;
+export interface LlmsProject {
   title: string;
-  description: string;
-  points: string[];
+  /** The project's page on this site, e.g. /work/dropkiwi */
+  path: string;
+  summary: string;
+  platforms: string[];
+  /** Where the project runs, when it has a public address */
+  liveUrl?: string;
 }
 
 export interface LlmsPage {
@@ -28,8 +30,7 @@ export interface LlmsArticle {
 
 export interface LlmsInput {
   summary: string;
-  services: LlmsService[];
-  process: { title: string; description: string }[];
+  projects: LlmsProject[];
   pages: LlmsPage[];
   articles: LlmsArticle[];
 }
@@ -43,16 +44,20 @@ export function buildLlmsTxt(input: LlmsInput): string {
     '',
     `> ${input.summary}`,
     '',
-    `ExtBeacon is a software company. It builds software for clients, and builds, publishes and sells products of its own. Contact: ${config.email}.`,
-    '',
-    '## Services',
-    ...input.services.map(
-      s => `- [${s.title}](${url(`/services#${s.id}`)}): ${s.description}`
-    ),
+    `ExtBeacon is a software company. It builds, publishes and sells its own software products. Contact: ${config.email}.`,
+  ];
+  if (input.projects.length) {
+    lines.push(
+      '',
+      '## Projects',
+      ...input.projects.map(p => `- [${p.title}](${url(p.path)}): ${p.summary}`)
+    );
+  }
+  lines.push(
     '',
     '## Pages',
-    ...input.pages.map(p => `- [${p.title}](${url(p.path)}): ${p.description}`),
-  ];
+    ...input.pages.map(p => `- [${p.title}](${url(p.path)}): ${p.description}`)
+  );
   if (input.articles.length) {
     lines.push(
       '',
@@ -64,7 +69,7 @@ export function buildLlmsTxt(input: LlmsInput): string {
   return lines.join('\n');
 }
 
-/** Long form: everything the site says about the services and the process. */
+/** Long form: everything the site says about its projects. */
 export function buildLlmsFullTxt(input: LlmsInput): string {
   const lines = [
     `# ${config.name}: full summary`,
@@ -73,16 +78,22 @@ export function buildLlmsFullTxt(input: LlmsInput): string {
     '',
     `Website: ${config.url}`,
     `Email: ${config.email}`,
-    '',
-    '## Services',
-    '',
   ];
-  for (const s of input.services) {
-    lines.push(`### ${s.title}`, s.description, '', ...s.points.map(p => `- ${p}`), '');
+  if (input.projects.length) {
+    lines.push('', '## Projects', '');
+    for (const p of input.projects) {
+      lines.push(
+        `### ${p.title}`,
+        p.summary,
+        '',
+        `- Platforms: ${p.platforms.join(', ')}`,
+        `- Page: ${url(p.path)}`,
+        ...(p.liveUrl ? [`- Live: ${p.liveUrl}`] : []),
+        ''
+      );
+    }
   }
-  lines.push('## How we work', '');
-  for (const step of input.process) lines.push(`- ${step.title}: ${step.description}`);
-  lines.push('', '## Pages', '');
+  lines.push('## Pages', '');
   for (const p of input.pages)
     lines.push(`- ${p.title} (${url(p.path)}): ${p.description}`);
   return `${lines.join('\n')}\n`;

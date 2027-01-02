@@ -6,24 +6,25 @@ import { getPosts } from '~/lib/posts.server';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const { posts, featured } = await getPosts();
   const articles = [...(featured ? [featured] : []), ...posts];
+  // Placeholder projects are not offered to search engines
+  const listed = projects.filter(project => !project.sample);
 
   return [
     { url: config.url, changeFrequency: 'monthly', priority: 1 },
-    ...(projects.length
+    ...(listed.length
       ? [
           {
             url: `${config.url}/work`,
             changeFrequency: 'monthly' as const,
             priority: 0.9,
           },
-          ...projects.map(project => ({
+          ...listed.map(project => ({
             url: `${config.url}/work/${project.slug}`,
             changeFrequency: 'yearly' as const,
             priority: 0.8,
           })),
         ]
       : []),
-    { url: `${config.url}/services`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${config.url}/research`, changeFrequency: 'monthly', priority: 0.7 },
     { url: `${config.url}/about`, changeFrequency: 'yearly', priority: 0.7 },
     { url: `${config.url}/contact`, changeFrequency: 'yearly', priority: 0.6 },

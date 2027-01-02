@@ -9,7 +9,7 @@ import {
 } from './shell';
 
 const LIST_PATH = { Article: 'articles', Project: 'projects', Research: 'research' };
-const KIND_LABEL = { Article: 'Blog', Project: 'Work', Research: 'Research' };
+const KIND_LABEL = { Article: 'Blog', Project: 'Projects', Research: 'Research' };
 
 /** Search entries and notifications for the top bar. Once per request. */
 export const getShellData = cache(

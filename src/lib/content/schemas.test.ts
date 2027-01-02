@@ -48,6 +48,14 @@ describe('articleSchema', () => {
     expect(articleSchema.safeParse(article).success).toBe(true);
   });
 
+  test('accepts Markdown from the editor and rejects an article over the length limit', () => {
+    const markdown = '## Heading\n\nSome **bold** text.\n\n- one\n- two';
+    expect(articleSchema.safeParse({ ...article, body: markdown }).success).toBe(true);
+    expect(
+      articleSchema.safeParse({ ...article, body: 'a'.repeat(100_001) }).success
+    ).toBe(false);
+  });
+
   test('accepts a banner that is a site path or https address', () => {
     expect(
       articleSchema.safeParse({ ...article, banner: '/work/a/cover.png' }).success

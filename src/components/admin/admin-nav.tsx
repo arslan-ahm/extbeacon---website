@@ -11,7 +11,7 @@ const GROUPS = [
     heading: 'Content',
     links: [
       { href: '/supervise/articles', label: 'Blog' },
-      { href: '/supervise/projects', label: 'Work' },
+      { href: '/supervise/projects', label: 'Projects' },
       { href: '/supervise/research', label: 'Research' },
     ],
   },

@@ -3,10 +3,15 @@ import { buildLlmsFullTxt, buildLlmsTxt, type LlmsInput } from './llms';
 
 const input: LlmsInput = {
   summary: 'A software company.',
-  services: [
-    { id: 'web', title: 'Websites', description: 'Sites.', points: ['Marketing sites'] },
+  projects: [
+    {
+      title: 'DropKiwi',
+      path: '/work/dropkiwi',
+      summary: 'Send files between devices.',
+      platforms: ['Web'],
+      liveUrl: 'https://dropkiwi.vercel.app',
+    },
   ],
-  process: [{ title: 'Discover', description: 'We learn the business.' }],
   pages: [{ title: 'Home', path: '/', description: 'Start here.' }],
   articles: [],
 };
@@ -17,10 +22,21 @@ describe('buildLlmsTxt', () => {
     expect(txt.startsWith('# ExtBeacon\n\n> A software company.')).toBe(true);
   });
 
-  test('links each service to its real section id on the Services page', () => {
+  test('describes a company that publishes its own products and offers no project work', () => {
+    const txt = buildLlmsTxt(input).toLowerCase();
+    expect(txt).toContain('its own software products');
+    for (const word of ['hire', 'for clients', 'start a project', 'services'])
+      expect(txt).not.toContain(word);
+  });
+
+  test('links each project to its page on the site', () => {
     expect(buildLlmsTxt(input)).toContain(
-      '- [Websites](https://extbeacon.com/services#web): Sites.'
+      '- [DropKiwi](https://extbeacon.com/work/dropkiwi): Send files between devices.'
     );
+  });
+
+  test('leaves out the Projects section when there are none', () => {
+    expect(buildLlmsTxt({ ...input, projects: [] })).not.toContain('## Projects');
   });
 
   test('omits the Blog section when there are no articles', () => {
@@ -47,11 +63,22 @@ describe('buildLlmsTxt', () => {
 });
 
 describe('buildLlmsFullTxt', () => {
-  test('includes service points and process steps', () => {
+  test('includes each project with its platforms, page and live address', () => {
     const txt = buildLlmsFullTxt(input);
-    expect(txt).toContain('### Websites');
-    expect(txt).toContain('- Marketing sites');
-    expect(txt).toContain('- Discover: We learn the business.');
+    expect(txt).toContain('### DropKiwi');
+    expect(txt).toContain('- Platforms: Web');
+    expect(txt).toContain('- Page: https://extbeacon.com/work/dropkiwi');
+    expect(txt).toContain('- Live: https://dropkiwi.vercel.app');
+  });
+
+  test('omits the live line when a project has no public address', () => {
+    const txt = buildLlmsFullTxt({
+      ...input,
+      projects: [
+        { ...(input.projects[0] as LlmsInput['projects'][number]), liveUrl: undefined },
+      ],
+    });
+    expect(txt).not.toContain('- Live:');
   });
 
   test('states no ratings, reviews or prices', () => {
