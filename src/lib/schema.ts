@@ -78,29 +78,3 @@ export function blogPostingJsonLd({
     inLanguage: 'en-US',
   };
 }
-
-export interface ServiceListInput {
-  id: string;
-  title: string;
-  description: string;
-}
-
-/** The services as an ItemList, each linking to its section on the Services page. */
-export function servicesItemListJsonLd(items: ServiceListInput[]): JsonLdObject {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: 'ExtBeacon services',
-    itemListElement: items.map((item, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      item: {
-        '@type': 'Service',
-        name: item.title,
-        description: item.description,
-        url: `${config.url}/services#${item.id}`,
-        provider: { '@id': ORG_ID },
-      },
-    })),
-  };
-}

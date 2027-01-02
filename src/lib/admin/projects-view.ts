@@ -35,6 +35,8 @@ export interface ProjectRow {
   published: boolean;
   kind: ProjectKind;
   sample: boolean;
+  /** One line about the project, shown on its card */
+  summary?: string;
   platforms: readonly string[];
   /** Where the product runs, when it has a public address */
   liveUrl?: string;

@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { RichEditor } from '~/components/editor/rich-editor';
 import { saveArticleAction } from '~/lib/admin/actions';
 import type { ArticleInput } from '~/lib/content/schemas';
 import styles from './admin.module.css';
@@ -29,6 +30,8 @@ export function ArticleForm({
 }) {
   const action = useMemo(() => saveArticleAction.bind(null, id ?? ''), [id]);
   const { error, pending, onSubmit } = useAdminAction(action);
+  // The article text is Markdown, written in the block editor and sent with the form
+  const [body, setBody] = useState(data?.body ?? '');
 
   return (
     <form onSubmit={onSubmit} className={styles.form}>
@@ -81,15 +84,21 @@ export function ArticleForm({
           maxLength={500}
         />
       </div>
-      <TextArea
-        name="body"
-        label="Article"
-        hint="Plain text. Separate paragraphs with a blank line. Links and images are not supported here yet."
-        defaultValue={data?.body}
-        rows={16}
-        required
-        large
-      />
+      <div className={styles.field}>
+        <span className={styles.label} id="article-label">
+          Article
+        </span>
+        <RichEditor
+          value={body}
+          onChange={setBody}
+          label="Article text"
+          placeholder="Start writing. Type / for headings, lists, quotes and more."
+        />
+        <input type="hidden" name="body" value={body} />
+        <span className={styles.hint}>
+          Select text to bold it or add a link. Pictures are not supported yet.
+        </span>
+      </div>
       <div className={styles.checks}>
         <Check
           name="published"

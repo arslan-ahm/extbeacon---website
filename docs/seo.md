@@ -1,6 +1,6 @@
 # ExtBeacon SEO
 
-This document tracks how the ExtBeacon site is made discoverable and how it shares on social platforms. It follows the same practices as the Big Eye SEO plan, adapted to what ExtBeacon actually is: a software company that builds software for clients and builds, publishes and sells products of its own.
+This document tracks how the ExtBeacon site is made discoverable and how it shares on social platforms. It follows the same practices as the Big Eye SEO plan, adapted to what ExtBeacon actually is: a software company that builds, publishes and sells its own software products. It does not offer project work, so no page invites people to hire it.
 
 **Rule:** only state facts the site can back up. No ratings, review counts, client names, prices, founder details or traffic promises unless they are real and the owner has added them.
 
@@ -16,7 +16,7 @@ A wrong address hurts search: the sitemap and canonicals would point at a domain
 
 ## AI discovery
 
-- `/llms.txt` (short index) and `/llms-full.txt` (services and process) are generated from the same content as the pages.
+- `/llms.txt` (short index) and `/llms-full.txt` (its projects) are generated from the same content as the pages.
 - `robots.txt`: AI search and answer bots are allowed (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User). Model-training crawlers are blocked (GPTBot, ClaudeBot, Google-Extended, CCBot, Applebot-Extended, Bytespider). The lists live in `src/lib/ai-bots.ts`.
 
 ## Where things live
@@ -63,12 +63,12 @@ Deliberately not added:
 ### Technical SEO
 
 - `robots.txt` allows all crawlers and points to the sitemap. No private routes exist yet, so nothing is disallowed.
-- `sitemap.xml` lists the home page, Services, Research, About, Contact, and Work and Blog (articles) with their entries when they exist. Priorities run from 1.0 (home) down to 0.5 (articles).
+- `sitemap.xml` lists the home page, Research, About, Contact, and Work and Blog (articles) with their entries when they exist. Priorities run from 1.0 (home) down to 0.5 (articles).
 - Each page has exactly one `<h1>`. Headings nest in order below it.
 - Every image that carries information has descriptive alt text. Decorative images use empty alt.
 - Pages are statically prerendered, so the text and structured data are in the first HTML response, not only after JavaScript runs.
 - HSTS, `X-Content-Type-Options`, `Referrer-Policy` and a Content Security Policy are set in `next.config.ts`.
-- The footer links to Work, Services, Research, About, Blog and Contact, but only when those sections have content (the same rule as the nav). This gives every inner page an internal link.
+- The footer links to Projects, Research, About, Blog and Contact, but only when those sections have content (the same rule as the nav). This gives every inner page an internal link.
 
 ### Accessibility as an SEO signal
 
@@ -100,12 +100,11 @@ These are the search phrases each page should naturally support in its headings 
 | Page     | Primary focus                                       |
 | -------- | --------------------------------------------------- |
 | Home     | software development company, our own products      |
-| Services | web, mobile and software development                |
 | About    | software company, who builds and sells our products |
 | Research | how we research users, performance and the market   |
 | Work     | client projects and our own software products       |
 | Articles | articles on product design and development          |
-| Contact  | hire a software company, ask about our products     |
+| Contact  | software products by a software company, ask about a project |
 
 ## Checklist for a new page or article
 
@@ -139,10 +138,9 @@ These are the search phrases each page should naturally support in its headings 
 ## Future opportunities
 
 - [ ] Case studies in Work, once the owner has real, approved projects. Each one gives search engines a page with unique, specific text.
-- [ ] Articles on services and process, targeting the secondary keywords.
+- [ ] Articles about the projects and how they are built, targeting the secondary keywords.
 - [ ] A visible breadcrumb trail on inner pages, then matching `BreadcrumbList` markup.
 - [ ] Image sitemap entries for project screenshots.
-- [ ] A FAQ section on Services, written from real client questions.
 - [ ] Alternate-language tags, only if a second language is published.
 
 ---

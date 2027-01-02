@@ -4,7 +4,7 @@ import { pageMetadata } from '~/utils/meta';
 export const metadata = pageMetadata({
   title: 'Contact',
   description:
-    'Tell us about your project, or ask about one of our software products. We’ll get back to you to talk through how ExtBeacon can help.',
+    'Ask ExtBeacon about one of its software projects. We read every message and will get back to you.',
   path: '/contact',
 });
 

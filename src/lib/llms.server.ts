@@ -1,6 +1,6 @@
 import 'server-only';
 import { projects } from '~/content/work';
-import { homeMeta, processSection, servicesSection } from '~/features/home/content';
+import { homeMeta } from '~/features/home/content';
 import { getPosts } from '~/lib/posts.server';
 import type { LlmsInput } from './llms';
 
@@ -13,23 +13,29 @@ export async function llmsInput(): Promise<LlmsInput> {
     abstract: post.frontmatter.abstract,
     date: post.frontmatter.date,
   }));
+  // Placeholder projects are not described to AI assistants
+  const real = projects.filter(project => !project.sample);
 
   return {
     summary: homeMeta.description,
-    services: servicesSection.items.map(item => ({
-      id: item.id,
-      title: item.title,
-      description: item.description,
-      points: item.points,
+    projects: real.map(project => ({
+      title: project.title,
+      path: `/work/${project.slug}`,
+      summary: project.summary,
+      platforms: project.platforms,
+      liveUrl: project.url ?? project.links?.web,
     })),
-    process: processSection.steps,
     pages: [
       { title: 'Home', path: '/', description: homeMeta.description },
-      {
-        title: 'Services',
-        path: '/services',
-        description: 'The websites, apps, software and 3D work ExtBeacon builds.',
-      },
+      ...(real.length
+        ? [
+            {
+              title: 'Projects',
+              path: '/work',
+              description: 'The software ExtBeacon builds and publishes.',
+            },
+          ]
+        : []),
       {
         title: 'Research',
         path: '/research',
@@ -39,22 +45,13 @@ export async function llmsInput(): Promise<LlmsInput> {
       {
         title: 'About',
         path: '/about',
-        description: 'The ExtBeacon design and development team.',
+        description: 'The ExtBeacon team and what it holds to.',
       },
       {
         title: 'Contact',
         path: '/contact',
-        description: 'Start a project with ExtBeacon.',
+        description: 'Ask ExtBeacon about a project.',
       },
-      ...(projects.length
-        ? [
-            {
-              title: 'Work',
-              path: '/work',
-              description: 'Selected websites and apps ExtBeacon has built.',
-            },
-          ]
-        : []),
       ...(articles.length
         ? [
             {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from '~/components/button';
-import { closing, cta, processSection, type ServiceItem } from '~/features/home/content';
+import { closing, cta } from '~/features/home/content';
 import { Magnetic } from '~/motion/magnetic';
 import type { StageName } from '~/three/voxels/targets';
 import type { WorldMode } from '~/three/world/world-state';
@@ -60,57 +60,15 @@ export function Chapter({
   );
 }
 
-/** One chapter per service, the device forming behind each. */
-export function ServiceChapters({
-  items,
-  title,
-  headingLevel = 3,
-}: {
-  items: ServiceItem[];
-  /** Shown once, above the first service */
-  title?: string;
-  headingLevel?: 2 | 3;
-}) {
-  const Heading = headingLevel === 2 ? 'h2' : 'h3';
-  return items.map((item, i) => {
-    const side: Side = i % 2 === 0 ? 1 : -1;
-    return (
-      <Chapter
-        key={item.id}
-        id={headingLevel === 2 ? item.id : undefined}
-        stage={item.stage}
-        side={side}
-        labelledBy={`service-${item.id}`}
-      >
-        {i === 0 && title && <h2 className={styles.label}>{title}</h2>}
-        <ol className={styles.rail} aria-hidden>
-          {items.map((other, j) => (
-            <li key={other.id} data-current={j === i || undefined} />
-          ))}
-        </ol>
-        <Heading id={`service-${item.id}`} className={styles.chapterTitle}>
-          {item.title}
-        </Heading>
-        <p className={styles.body}>{item.description}</p>
-        <ul className={styles.points}>
-          {item.points.map(point => (
-            <li key={point}>{point}</li>
-          ))}
-        </ul>
-      </Chapter>
-    );
-  });
-}
-
 /** A four-step fly-past: four pillars, one per step, lit as the camera passes. */
 export function ProcessChapter({
   id = 'process',
-  title = processSection.title,
-  steps = processSection.steps,
+  title,
+  steps,
 }: {
   id?: string;
-  title?: string;
-  steps?: { title: string; description: string }[];
+  title: string;
+  steps: { title: string; description: string }[];
 }) {
   return (
     <section

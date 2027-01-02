@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '~/components/json-ld';
 import { Post, postMarkdown } from '~/layouts/post';
+import { ArticleMarkdown } from '~/layouts/post/article-markdown';
 import {
   getDatabaseArticle,
   getPost,
@@ -38,19 +39,6 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
   });
 }
 
-/** Paragraphs from a database article: a blank line starts a new paragraph. */
-function DatabaseBody({ body }: { body: string }) {
-  const P = postMarkdown.p;
-  return (
-    body
-      .split(/\n\s*\n/)
-      .map(paragraph => paragraph.trim())
-      .filter(Boolean)
-      // biome-ignore lint/suspicious/noArrayIndexKey: a static list, rendered once and never reordered
-      .map((paragraph, index) => <P key={index}>{paragraph}</P>)
-  );
-}
-
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
   const post = await getPost(slug);
@@ -73,7 +61,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       />
       <Post {...post.frontmatter} timecode={post.timecode}>
         {databaseArticle ? (
-          <DatabaseBody body={databaseArticle.data.body} />
+          <ArticleMarkdown body={databaseArticle.data.body} />
         ) : (
           Content && <Content components={postMarkdown} />
         )}

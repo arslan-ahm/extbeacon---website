@@ -197,7 +197,6 @@ export async function getOverview(): Promise<Overview> {
     items,
     pages: [
       { label: 'Home', path: '/', live: true, note: 'Always live' },
-      { label: 'Services', path: '/services', live: true, note: 'Always live' },
       { label: 'About', path: '/about', live: true, note: 'Always live' },
       { label: 'Contact', path: '/contact', live: true, note: 'Always live' },
       {
@@ -215,11 +214,11 @@ export async function getOverview(): Promise<Overview> {
         note: `${articleCounts.published} published article${articleCounts.published === 1 ? '' : 's'}`,
       },
       {
-        label: 'Work',
+        label: 'Projects',
         path: '/work',
         live: codeProjects.length > 0,
         note: connected
-          ? `${loaded.projects.length} saved in the admin, ${codeProjects.length} built into the site (the Work page shows the built-in ones)`
+          ? `${loaded.projects.length} saved in the admin, ${codeProjects.length} built into the site (the Projects page shows the built-in ones)`
           : `${codeProjects.length} built into the site`,
       },
     ],

@@ -17,8 +17,7 @@ export interface NavOptions {
  */
 export function getNavLinks({ hasWork, hasArticles }: NavOptions): NavLink[] {
   return [
-    ...(hasWork ? [{ label: 'Work', href: '/work' }] : []),
-    { label: 'Services', href: '/services' },
+    ...(hasWork ? [{ label: 'Projects', href: '/work' }] : []),
     { label: 'Research', href: '/research' },
     { label: 'About', href: '/about' },
     ...(hasArticles ? [{ label: 'Blog', href: '/articles' }] : []),
@@ -26,7 +25,7 @@ export function getNavLinks({ hasWork, hasArticles }: NavOptions): NavLink[] {
 }
 
 /** The one contact call to action, used with the same label everywhere. */
-export const ctaLink: NavLink = { label: 'Start a project', href: '/contact' };
+export const ctaLink: NavLink = { label: 'Contact', href: '/contact' };
 
 export interface SocialLink {
   label: string;

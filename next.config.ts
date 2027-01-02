@@ -50,6 +50,18 @@ const securityHeaders = [
   },
 ];
 
+/** The admin shows a live preview of a page in a frame. Only the site itself may frame it. */
+const previewSecurityHeaders = securityHeaders.map(header => {
+  if (header.key === 'Content-Security-Policy') {
+    return {
+      ...header,
+      value: header.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
+    };
+  }
+  if (header.key === 'X-Frame-Options') return { ...header, value: 'SAMEORIGIN' };
+  return header;
+});
+
 const shortCache = [
   { key: 'Cache-Control', value: 'public, max-age=3600, s-maxage=86400' },
 ];
@@ -61,11 +73,16 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The Studio page is now About; keep old links working
   async redirects() {
-    return [{ source: '/studio', destination: '/about', permanent: true }];
+    return [
+      { source: '/studio', destination: '/about', permanent: true },
+      // ExtBeacon does not offer project work, so the old Services page now shows its projects
+      { source: '/services', destination: '/work', permanent: true },
+    ];
   },
   async headers() {
     return [
-      { source: '/:path*', headers: securityHeaders },
+      { source: '/((?!preview).*)', headers: securityHeaders },
+      { source: '/preview/:path*', headers: previewSecurityHeaders },
       // Fingerprint-free static files: cache, but allow updates within a day
       { source: '/work/:path*', headers: shortCache },
       {

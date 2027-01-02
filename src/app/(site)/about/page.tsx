@@ -8,13 +8,13 @@ import { pageMetadata } from '~/utils/meta';
 
 // COPY: owner to review. No team names, numbers or clients until they are real.
 const copy = {
-  title: 'We build software for you, and for us.',
+  title: 'We build and publish software.',
   subtitle:
-    'ExtBeacon is a software company. Teams hire us to design and build their products, and we build, publish and sell products of our own.',
+    'ExtBeacon is a software company. We design, build and publish our own products, and share what we make here.',
   manifesto:
     'Good products are made, not assembled. Design and code belong in the same room.',
   manifestoBody:
-    'The people who shape your product are the people who build it, so ideas survive all the way to the screen.',
+    'The people who shape a product are the people who build it, so ideas survive all the way to the screen.',
   principlesTitle: 'What we hold to',
   principles: [
     {
@@ -23,9 +23,9 @@ const copy = {
         'One team from first sketch to release, so nothing is lost in a handover.',
     },
     {
-      title: 'Our own products, same standards',
+      title: 'One team, start to finish',
       description:
-        'The products we publish come from the same team, held to the same standards, as the work we do for clients.',
+        'The people who design a product also build and publish it, and they keep looking after it.',
     },
     {
       title: 'Fast and accessible',
@@ -34,16 +34,15 @@ const copy = {
     },
     {
       title: 'Stay after launch',
-      description:
-        'We measure what matters once it is live and keep improving it with you.',
+      description: 'We measure what matters once it is live and keep improving it.',
     },
   ],
 };
 
 export const metadata = pageMetadata({
-  title: 'About our software company',
+  title: 'About ExtBeacon',
   description:
-    'ExtBeacon is a software company: teams hire us to design and build their products, and we build, publish and sell software of our own.',
+    'ExtBeacon is a software company. We design, build and publish our own software products, and show the projects we have made.',
   path: '/about',
 });
 

@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { config } from '~/config';
-import { KIND_LABEL, kindOf } from '~/lib/admin/projects-view';
 import { type DeviceKind, type Project, projectScreens } from '~/lib/work';
+import { draftOf } from '~/lib/work-draft';
 import styles from './admin.module.css';
+import { ProjectEditor } from './project-editor';
 
 const DEVICE_LABEL: Record<DeviceKind, string> = {
   laptop: 'Laptop',
@@ -11,35 +11,22 @@ const DEVICE_LABEL: Record<DeviceKind, string> = {
   phone: 'Phone',
 };
 
-const STORES: { key: 'web' | 'ios' | 'android'; label: string }[] = [
-  { key: 'web', label: 'Website' },
-  { key: 'ios', label: 'App Store' },
-  { key: 'android', label: 'Google Play' },
-];
-
 /**
- * A read-only view of a project that is written in the site's code. Nothing here can be
- * edited from the admin, so it shows what the site has and where to change it.
+ * A project that is written in the site's code. The editor shows the real page changing
+ * as it is edited; saving means copying the changed lines into the project's file.
  */
 export function BuiltInProject({ project }: { project: Project }) {
-  const kind = kindOf(project.client, config.name);
   const screens = projectScreens(project);
-  const links = project.links ?? {};
 
   return (
     <>
       <Link href="/supervise/projects" className={styles.backLink}>
-        Back to Work
+        Back to Projects
       </Link>
       <div className={styles.detailHead}>
         <div>
           <h1 className={styles.title}>{project.title}</h1>
           <div className={styles.tags}>
-            <span
-              className={`${styles.tag} ${kind === 'product' ? styles.tagProduct : ''}`}
-            >
-              {KIND_LABEL[kind]}
-            </span>
             {project.sample && (
               <span className={`${styles.tag} ${styles.tagSample}`}>Sample</span>
             )}
@@ -68,21 +55,13 @@ export function BuiltInProject({ project }: { project: Project }) {
         </div>
       </div>
 
+      <ProjectEditor slug={project.slug} initial={draftOf(project)} />
+
       <section className={styles.section} aria-labelledby="facts-title">
         <h2 id="facts-title" className={styles.sectionTitle}>
-          Details
+          Set in the code
         </h2>
         <dl className={styles.facts}>
-          <dt>Summary</dt>
-          <dd>{project.summary}</dd>
-          <dt>Client</dt>
-          <dd>{project.client}</dd>
-          <dt>Year</dt>
-          <dd>{project.year}</dd>
-          <dt>Platforms</dt>
-          <dd>{project.platforms.join(', ')}</dd>
-          <dt>Services</dt>
-          <dd>{project.services.join(', ')}</dd>
           <dt>Web address</dt>
           <dd>/work/{project.slug}</dd>
           <dt>Order</dt>
@@ -96,34 +75,6 @@ export function BuiltInProject({ project }: { project: Project }) {
               ? `Yes, ${project.demo.items.length} items. It is an illustration, not the real app.`
               : 'None'}
           </dd>
-        </dl>
-      </section>
-
-      <section className={styles.section} aria-labelledby="links-title">
-        <h2 id="links-title" className={styles.sectionTitle}>
-          Where to get it
-        </h2>
-        <dl className={styles.facts}>
-          {STORES.map(store => {
-            const href = links[store.key];
-            return [
-              <dt key={`${store.key}-t`}>{store.label}</dt>,
-              <dd key={`${store.key}-d`}>
-                {href ? (
-                  <a
-                    className={styles.link}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {href}
-                  </a>
-                ) : (
-                  <span className={styles.muted}>Not added yet</span>
-                )}
-              </dd>,
-            ];
-          })}
         </dl>
       </section>
 
@@ -161,9 +112,8 @@ export function BuiltInProject({ project }: { project: Project }) {
         <p className={styles.muted} style={{ margin: 0 }}>
           This project is written in the site's code, so it is changed there: edit{' '}
           <code>src/content/work/{project.slug}/project.ts</code> and its images in the{' '}
-          <code>screens</code> folder, then deploy. When the Android or iOS app is
-          published, add its store address under <code>links</code> and the platform under{' '}
-          <code>platforms</code>.
+          <code>screens</code> folder, then deploy. The editor above writes the changed
+          lines for you.
         </p>
       </section>
     </>
